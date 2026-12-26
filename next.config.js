@@ -11,7 +11,7 @@ const nextConfig = {
   },
   swcMinify: true,
   images: {
-    domains: ['localhost', 'res.cloudinary.com'],
+    domains: ['localhost', 'res.cloudinary.com', 'cdn.shopify.com'],
   },
 }
 
@@ -23,6 +23,6 @@ module.exports = withBundleAnalyzer({
   reactStrictMode: false,
   swcMinify: true,
   images: {
-    domains: ['localhost', 'res.cloudinary.com'],
+    domains: ['localhost', 'res.cloudinary.com', 'cdn.shopify.com'],
   },
 });
