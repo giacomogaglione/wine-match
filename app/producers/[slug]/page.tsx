@@ -81,9 +81,9 @@ export default async function ProducerPage({ params }: Props) {
           </p>
         </div>
 
-        <div className="w-full pb-2 pt-1 text-sm font-medium text-slate-900 dark:text-slate-300 lg:w-1/3 lg:px-4">
+        <div className="w-full pt-1 pb-2 text-sm font-medium text-slate-900 lg:w-1/3 lg:px-4 dark:text-slate-300">
           <div className="relative overflow-x-auto shadow-md sm:rounded-lg">
-            <div className=" bg-slate-100/75 dark:bg-slate-800/75 overflow-hidden shadow-xl style={{ backdropFilter: 'blur(10px)', }}">
+            <div className="overflow-hidden bg-slate-100/75 shadow-xl dark:bg-slate-800/75">
               <table className="w-full table-auto text-left text-sm text-slate-500 dark:text-slate-400">
                 <caption className="mt-4 text-xl font-semibold text-slate-800 dark:text-slate-300">
                   Producer facts
@@ -96,11 +96,11 @@ export default async function ProducerPage({ params }: Props) {
                     >
                       <th
                         scope="row"
-                        className="py-1 px-2 font-medium text-slate-600 dark:text-slate-400"
+                        className="px-2 py-1 font-medium text-slate-600 dark:text-slate-400"
                       >
                         {item.label}
                       </th>
-                      <td className="py-1 ">{item.content}</td>
+                      <td className="py-1">{item.content}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -115,7 +115,7 @@ export default async function ProducerPage({ params }: Props) {
       <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-3">
         {relatedWines.map((wine) => (
           <div
-            className="flex p-2 rounded-xl bg-slate-100/60 dark:bg-slate-800/60 overflow-hidden shadow-xl scale-100 style={{ backdropFilter: 'blur(16px)' 'saturate(180%)',}}"
+            className="flex scale-100 overflow-hidden rounded-xl bg-slate-100/60 p-2 shadow-xl dark:bg-slate-800/60"
             key={wine.id}
           >
             <WineCard wine={wine} compareToggle={false} />

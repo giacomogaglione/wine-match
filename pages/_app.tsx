@@ -15,7 +15,7 @@ import "@/styles/index.css"
 
 const fontSans = FontSans({
   subsets: ["latin"],
-  variable: "--font-sans",
+  variable: "--font-inter",
   display: "swap",
 })
 
@@ -30,7 +30,7 @@ function App({
   return (
     <>
       <Head>
-        <style>{`:root { --font-sans: ${fontSans.style.fontFamily}; }`}</style>
+        <style>{`:root { --font-inter: ${fontSans.style.fontFamily}; }`}</style>
       </Head>
       <SessionContextProvider
         supabaseClient={supabase}

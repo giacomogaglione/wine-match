@@ -18,7 +18,7 @@ export default function WineCard({
   return (
     <>
       <BlurImage imgSrc={wine.image} imgAlt={wine.name} />
-      <div className="w-full px-4 pb-4 pt-1 text-sm font-medium text-slate-800 dark:text-slate-300">
+      <div className="w-full px-4 pt-1 pb-4 text-sm font-medium text-slate-800 dark:text-slate-300">
         <Link
           href={`/producers/${wine.producer_slug}`}
           className="text-sm text-slate-600 decoration-slate-400 hover:underline dark:text-slate-400 dark:decoration-slate-600"

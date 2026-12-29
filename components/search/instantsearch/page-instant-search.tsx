@@ -33,7 +33,7 @@ export default function PageInstantSearch({ attribute, filters }) {
         <Hits
           classNames={{
             list: "grid gap-4 md:grid-cols-2 lg:grid-cols-3",
-            item: "flex p-2 rounded-xl bg-slate-100/90 dark:bg-slate-800 overflow-hidden shadow-xl hover:shadow-2xl scale-100 style={{ backdropFilter: 'blur(10px)', }}",
+            item: "flex p-2 rounded-xl bg-slate-100/90 dark:bg-slate-800 overflow-hidden shadow-xl hover:shadow-2xl scale-100",
           }}
           hitComponent={Hit}
         />

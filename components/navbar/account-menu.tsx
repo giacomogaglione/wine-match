@@ -53,13 +53,13 @@ export function AccountMenu() {
           <UserCircleIcon className="h-6 w-6" aria-hidden="true" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="mr-4 mt-2 w-44 p-2">
+      <DropdownMenuContent className="mt-2 mr-4 w-44 p-2">
         <DropdownMenuGroup>
           {items.map((item) => (
             <DropdownMenuItem key={item.href}>
               <Link
                 href={item.href}
-                className="flex items-center rounded-lg text-sm text-slate-600 transition duration-150 ease-in-out hover:bg-gray-50 focus:outline-none dark:text-slate-400"
+                className="flex items-center rounded-lg text-sm text-slate-600 transition duration-150 ease-in-out hover:bg-gray-50 focus:outline-hidden dark:text-slate-400"
               >
                 <item.icon aria-hidden="true" />
                 {item.label}
@@ -69,7 +69,7 @@ export function AccountMenu() {
           <DropdownMenuSeparator />
           <DropdownMenuItem>
             <div
-              className="flex cursor-pointer items-center rounded-lg text-sm text-slate-600 transition duration-150 ease-in-out hover:bg-gray-50 focus:outline-none dark:text-slate-400"
+              className="flex cursor-pointer items-center rounded-lg text-sm text-slate-600 transition duration-150 ease-in-out hover:bg-gray-50 focus:outline-hidden dark:text-slate-400"
               onClick={async () => {
                 await supabaseClient.auth.signOut()
                 window.location.assign("/signin")

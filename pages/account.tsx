@@ -58,7 +58,7 @@ export default function Account({ user }: { user: User }) {
       <section className="">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 sm:pt-24 lg:px-8">
           <div className="sm:align-center sm:flex sm:flex-col">
-            <h1 className="text-4xl font-extrabold text-slate-600 dark:text-slate-400 sm:text-center sm:text-6xl">
+            <h1 className="text-4xl font-extrabold text-slate-600 sm:text-center sm:text-6xl dark:text-slate-400">
               Account
             </h1>
           </div>

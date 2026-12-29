@@ -23,7 +23,7 @@ export default function RemoveButton({ wineId, wineName, ids }: Props) {
       variant="ghost"
       size="icon"
       aria-label={`Remove ${wineName} from comparison`}
-      className="absolute right-2 top-2 z-10"
+      className="absolute top-2 right-2 z-10"
       onClick={() => {
         removeItem(wineId)
         router.replace(compareHref(ids.filter((id) => id !== wineId)))

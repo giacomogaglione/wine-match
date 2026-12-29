@@ -72,7 +72,7 @@ export function Filters() {
     <>
       {items.map((item) => (
         <div key={item.attribute} className="mr-4">
-          <div className="text-medium mt-4 mb-1 font-semibold text-slate-800 dark:text-slate-400 ">
+          <div className="text-medium mt-4 mb-1 font-semibold text-slate-800 dark:text-slate-400">
             {item.label}
           </div>
           <RefinementList
@@ -93,7 +93,7 @@ export function Filters() {
                 "font-medium border border-slate-400 bg-slate-400/50 dark:bg-slate-400/50 text-white dark:text-slate-200 hover:text-slate-200 dark:hover:text-slate-200 hover:border-slate-400/90",
               label: "cursor-pointer text-xs",
               checkbox:
-                "mr-2 peer h-3 w-3 shrink-0 rounded-sm border border-indigo-300",
+                "mr-2 peer h-3 w-3 shrink-0 rounded-xs border border-indigo-300",
               showMore: "font-extralight text-xs ml-1",
               count: "font-extralight text-xs ml-1",
             }}

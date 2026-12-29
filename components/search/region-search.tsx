@@ -17,7 +17,7 @@ export function RegionSearch({ region }: { region: { name: string } }) {
         <Hits
           classNames={{
             list: "grid gap-4 md:grid-cols-2 lg:grid-cols-3",
-            item: "flex p-2 rounded-xl bg-slate-100/75 dark:bg-slate-800/75 overflow-hidden shadow-xl scale-100 style={{ backdropFilter: 'blur(10px)', }}",
+            item: "flex p-2 rounded-xl bg-slate-100/75 dark:bg-slate-800/75 overflow-hidden shadow-xl scale-100",
           }}
           hitComponent={Hit}
         />

@@ -2,7 +2,6 @@
   padding: 0;
   margin: 0;
   box-sizing: border-box;
-
 }
 
 body {
@@ -11,40 +10,62 @@ body {
 
 .gradient-bg {
   background-color: #dee2fd;
-  background-image: radial-gradient(circle 800px at 700px 200px,
+  background-image:
+    radial-gradient(
+      circle 800px at 700px 200px,
       rgb(219, 225, 250) 0,
-      transparent 59%),
-    radial-gradient(circle 600px at calc(100% - 300px) 300px,
+      transparent 59%
+    ),
+    radial-gradient(
+      circle 600px at calc(100% - 300px) 300px,
       rgb(222, 253, 242) 0,
-      transparent 55%),
-    radial-gradient(circle 800px at right center,
+      transparent 55%
+    ),
+    radial-gradient(
+      circle 800px at right center,
       rgb(236, 234, 255) 0,
-      transparent 55%),
-    radial-gradient(circle 800px at right bottom,
+      transparent 55%
+    ),
+    radial-gradient(
+      circle 800px at right bottom,
       rgb(220, 224, 255) 0,
-      transparent 55%),
-    radial-gradient(circle 800px at calc(50% - 600px) calc(100% - 100px),
+      transparent 55%
+    ),
+    radial-gradient(
+      circle 800px at calc(50% - 600px) calc(100% - 100px),
       rgba(221, 231, 255, 0.747) 0,
-      transparent 55%);
+      transparent 55%
+    );
 }
 
 .dark .gradient-bg {
   background-color: #0f1734;
-  background-image: radial-gradient(circle 800px at 700px 200px,
+  background-image:
+    radial-gradient(
+      circle 800px at 700px 200px,
       rgb(26, 25, 68) 0,
-      transparent 59%),
-    radial-gradient(circle 600px at calc(100% - 300px) 300px,
+      transparent 59%
+    ),
+    radial-gradient(
+      circle 600px at calc(100% - 300px) 300px,
       hsl(218, 39%, 11%) 0,
-      transparent 55%),
-    radial-gradient(circle 800px at right center,
+      transparent 55%
+    ),
+    radial-gradient(
+      circle 800px at right center,
       rgb(42, 43, 44) 0,
-      transparent 55%),
-    radial-gradient(circle 800px at right bottom,
+      transparent 55%
+    ),
+    radial-gradient(
+      circle 800px at right bottom,
       rgb(14, 58, 12) 0,
-      transparent 55%),
-    radial-gradient(circle 800px at calc(50% - 600px) calc(100% - 100px),
+      transparent 55%
+    ),
+    radial-gradient(
+      circle 800px at calc(50% - 600px) calc(100% - 100px),
       rgb(26, 33, 65) 0,
-      transparent 55%);
+      transparent 55%
+    );
 }
 
 .ais-Pagination {
@@ -222,7 +243,6 @@ body {
   font-weight: bold;
 }
 
-
 .ais-RefinementList-checkbox {
   display: none;
 }
@@ -239,10 +259,8 @@ body {
 .aa-DetachedSearchButton {
   border-radius: 9999px !important;
   background-color: rgb(241 245 249 / 0.75) !important;
-  font-size: 0.875rem
-     !important;
-  line-height: 1.25rem
-     !important;
+  font-size: 0.875rem !important;
+  line-height: 1.25rem !important;
   color: rgb(148 163 184) !important;
   border: none !important;
   font-weight: 400 !important;
@@ -300,23 +318,27 @@ body {
 }
 
 .dark .aa-ItemContent mark {
-  color:#fff !important;
+  color: #fff !important;
 }
 
 .aa-GradientBottom {
-  display:none;
+  display: none;
 }
 
 .dark .aa-DetachedContainer {
   background-color: rgb(30 41 59) !important;
 }
 
-.aa-DetachedSearchButton {width: 450px !important;}
+.aa-DetachedSearchButton {
+  width: 450px !important;
+}
 
 @media screen and (max-width: 768px) {
   .aa-DetachedContainer {
     height: 90% !important;
     margin: 5% !important;
   }
-  .aa-DetachedSearchButton {width: 100% !important;}
+  .aa-DetachedSearchButton {
+    width: 100% !important;
+  }
 }

@@ -9,11 +9,11 @@ interface IProducerCardProps {
 
 export default function ProducerCard({ producer }: IProducerCardProps) {
   return (
-    <span className="flex p-2 rounded-xl bg-slate-100/75 dark:bg-slate-800/75 overflow-hidden shadow-xl scale-100 style={{ backdropFilter: 'blur(10px)', }}">
+    <span className="flex scale-100 overflow-hidden rounded-xl bg-slate-100/75 p-2 shadow-xl dark:bg-slate-800/75">
       <BlurImage imgSrc={producer.image} imgAlt={producer.name} />
-      <div className="w-full px-4 pb-2 pt-1 text-sm font-medium text-slate-800 dark:text-slate-300">
+      <div className="w-full px-4 pt-1 pb-2 text-sm font-medium text-slate-800 dark:text-slate-300">
         <Link href={`/producers/${producer.slug}`}>{producer.name} </Link>
-        <div className="mb-10 mt-1 flex items-center text-sm font-normal text-slate-600 dark:text-slate-400">
+        <div className="mt-1 mb-10 flex items-center text-sm font-normal text-slate-600 dark:text-slate-400">
           <CountryFlag src={producer.country_flag} country={producer.country} />
           <span className="hover:underline hover:decoration-slate-400 dark:hover:decoration-slate-600">
             {producer.region}

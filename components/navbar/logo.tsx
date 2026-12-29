@@ -12,10 +12,10 @@ const Logo = () => {
           src="https://res.cloudinary.com/winecompare/image/upload/v1669683375/wine_match_logo.svg"
           alt="wine_match_logo"
         />
-        <span className="whitespace-nowrap font-sans text-xl font-bold tracking-tight text-slate-800 dark:text-slate-300">
+        <span className="font-sans text-xl font-bold tracking-tight whitespace-nowrap text-slate-800 dark:text-slate-300">
           Wine
         </span>
-        <span className="whitespace-nowrap font-sans text-xl font-bold tracking-tight text-indigo-500">
+        <span className="font-sans text-xl font-bold tracking-tight whitespace-nowrap text-indigo-500">
           Match
         </span>
       </div>

@@ -1,3 +1,33 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+/* Dark mode follows the `dark` class that next-themes sets on <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  /* --font-inter is set on <html> by next/font. */
+  --font-sans:
+    var(--font-inter), ui-sans-serif, system-ui, sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+}
+
+/*
+  Tailwind 4 changed the default border colour to `currentcolor`. Keep the
+  Tailwind 3 default so borders without an explicit colour look the same.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+}
+
+/* Tailwind 4 no longer gives buttons a pointer cursor by default. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}

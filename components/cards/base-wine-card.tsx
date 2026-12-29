@@ -9,7 +9,7 @@ interface IBaseWineCardProps {
 
 export default function BaseWineCard({ wine }: IBaseWineCardProps) {
   return (
-    <div className="flex p-2 rounded-xl bg-slate-100/60 dark:bg-slate-800/60 overflow-hidden shadow-xl scale-100 style={{ backdropFilter: 'blur(16px)' 'saturate(180%)',}}">
+    <div className="flex scale-100 overflow-hidden rounded-xl bg-slate-100/60 p-2 shadow-xl dark:bg-slate-800/60">
       <BlurImage imgSrc={wine.image} imgAlt={wine.name} height="8rem" />
       <div className="w-full py-2 text-sm font-medium text-slate-800 dark:text-slate-300">
         <Link

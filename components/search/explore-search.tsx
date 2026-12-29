@@ -42,7 +42,7 @@ export function ExploreSearch() {
       >
         <SearchBar />
         <div className="mx-auto">
-          <div className="dark-text-slate-400 fixed inset-0 left-[max(0px,calc(50%-39rem))] right-auto top-[9rem] z-20 hidden w-[19rem] overflow-auto rounded-lg px-2 pb-10 text-slate-600 lg:block">
+          <div className="dark-text-slate-400 fixed inset-0 top-36 right-auto left-[max(0px,calc(50%-39rem))] z-20 hidden w-76 overflow-auto rounded-lg px-2 pb-10 text-slate-600 lg:block">
             <CurrentRefinements
               classNames={{
                 root: "ml-2 text-sm text-slate-600 dark:text-slate-400",
@@ -74,7 +74,7 @@ export function ExploreSearch() {
               </DialogContent>
             </Dialog>
           </div>
-          <div className="inset-0 top-[11rem] pt-3 lg:pl-[19rem]">
+          <div className="inset-0 top-44 pt-3 lg:pl-76">
             <InfiniteHits hitComponent={Hit} />
           </div>
         </div>

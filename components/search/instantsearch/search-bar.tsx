@@ -33,7 +33,7 @@ const SearchBar = () => {
           autoComplete="on"
           value={text}
           placeholder="Search for wine, producer, region"
-          className="block w-full rounded-xl border bg-slate-100 p-2.5 pl-12 text-sm font-light text-slate-600 outline-none transition-all focus:border-slate-500/50 dark:border-none dark:bg-slate-800 dark:text-slate-400 sm:text-base"
+          className="block w-full rounded-xl border bg-slate-100 p-2.5 pl-12 text-sm font-light text-slate-600 outline-hidden transition-all focus:border-slate-500/50 sm:text-base dark:border-none dark:bg-slate-800 dark:text-slate-400"
           onChange={handleChange}
         />
       </div>

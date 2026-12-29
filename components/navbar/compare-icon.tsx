@@ -30,14 +30,14 @@ export function ComparisonIcon() {
         >
           <span
             aria-hidden="true"
-            className="relative left-3 top-3 m-0 items-center justify-center rounded-full border bg-slate-600 px-1 font-mono text-xs font-normal text-white dark:bg-slate-600"
+            className="relative top-3 left-3 m-0 items-center justify-center rounded-full border bg-slate-600 px-1 font-mono text-xs font-normal text-white dark:bg-slate-600"
           >
             {count}
           </span>
           <StarIcon className="h-6 w-6" aria-hidden="true" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="mr-4 mt-2 w-72">
+      <DropdownMenuContent className="mt-2 mr-4 w-72">
         {count === 0 ? (
           <DropdownMenuItem disabled>No wines to compare yet</DropdownMenuItem>
         ) : (
@@ -78,7 +78,7 @@ export function ComparisonIcon() {
               <DropdownMenuItem asChild>
                 <Link
                   href={compareHref(compareList.map((wine) => wine.id))}
-                  className="my-1 w-full cursor-pointer justify-center rounded-md border-2 border-indigo-500 px-3 py-1 text-center text-sm font-semibold text-indigo-500 focus:outline-none"
+                  className="my-1 w-full cursor-pointer justify-center rounded-md border-2 border-indigo-500 px-3 py-1 text-center text-sm font-semibold text-indigo-500 focus:outline-hidden"
                 >
                   Compare Now
                 </Link>

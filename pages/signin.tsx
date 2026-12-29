@@ -25,7 +25,7 @@ const SignIn = () => {
       <>
         <Seo title="Login - Wine Match" />
         <div className="height-screen-helper flex justify-center">
-          <div className="m-auto flex w-80 max-w-lg flex-col justify-between p-3 ">
+          <div className="m-auto flex w-80 max-w-lg flex-col justify-between p-3">
             <div className="flex flex-col space-y-4">
               <Auth
                 supabaseClient={supabaseClient}

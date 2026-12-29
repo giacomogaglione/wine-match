@@ -28,7 +28,7 @@ const BlurImage = ({
 
   const imageClassNames = cn(
     "shrink-0 object-contain duration-700 ease-in-out hover:scale-150 hover:opacity-75",
-    isLoading ? "scale-110 blur-2xl grayscale" : "scale-100 blur-0 grayscale-0"
+    isLoading ? "scale-110 blur-2xl grayscale" : "blur-0 scale-100 grayscale-0"
   )
 
   const heightStyle = isLarge ? {} : { height: height }

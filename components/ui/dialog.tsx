@@ -27,7 +27,7 @@ const DialogOverlay = React.forwardRef<
 >(({ className, children, ...props }, ref) => (
   <DialogPrimitive.Overlay
     className={cn(
-      "bg-slate/50 data-[state=closed]:animate-out data-[state=open]:fade-in data-[state=closed]:fade-out fixed inset-0 z-50 backdrop-blur-sm transition-all duration-100",
+      "bg-slate/50 data-[state=closed]:animate-out data-[state=open]:fade-in data-[state=closed]:fade-out fixed inset-0 z-50 backdrop-blur-xs transition-all duration-100",
       className
     )}
     {...props}
@@ -46,14 +46,14 @@ const DialogContent = React.forwardRef<
       ref={ref}
       className={cn(
         "animate-in data-[state=open]:fade-in-90 data-[state=open]:slide-in-from-bottom-10 sm:zoom-in-90 data-[state=open]:sm:slide-in-from-bottom-0 fixed z-50 m-4 grid w-full max-w-md gap-4 rounded-xl p-6 lg:max-w-6xl",
-        "bg-gradient-to-r from-indigo-200/90 via-indigo-100/90 to-emerald-100/90 dark:from-indigo-900/20 dark:via-indigo-700/20 dark:to-emerald-800/20",
+        "bg-linear-to-r from-indigo-200/90 via-indigo-100/90 to-emerald-100/90 dark:from-indigo-900/20 dark:via-indigo-700/20 dark:to-emerald-800/20",
         "dark:bg-slate-900",
         className
       )}
       {...props}
     >
       {children}
-      <DialogPrimitive.Close className="absolute top-4 right-4 rounded-sm opacity-70 transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-slate-100 dark:focus:ring-slate-400 dark:focus:ring-offset-slate-900 dark:data-[state=open]:bg-slate-800">
+      <DialogPrimitive.Close className="absolute top-4 right-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none data-[state=open]:bg-slate-100 dark:focus:ring-slate-400 dark:focus:ring-offset-slate-900 dark:data-[state=open]:bg-slate-800">
         <XMarkIcon className="h-4 w-4" />
         <span className="sr-only">Close</span>
       </DialogPrimitive.Close>

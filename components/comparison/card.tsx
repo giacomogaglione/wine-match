@@ -11,7 +11,7 @@ export default function Card({ heading, className, children }: Props) {
   return (
     <div
       className={cn(
-        "mb-2 rounded-xl p-3 bg-slate-100/60 dark:bg-slate-800/60 overflow-hidden shadow-xl scale-100 style={{ backdropFilter: 'blur(16px)' 'saturate(180%)',}} md:p-4",
+        "mb-2 scale-100 overflow-hidden rounded-xl bg-slate-100/60 p-3 shadow-xl md:p-4 dark:bg-slate-800/60",
         className
       )}
     >

@@ -17,7 +17,7 @@ export function MegaMenu() {
         <NavigationMenuItem>
           <NavigationMenuTrigger>Wines</NavigationMenuTrigger>
           <NavigationMenuContent>
-            <div className="w-[21rem] p-3 lg:w-[30rem]">
+            <div className="w-84 p-3 lg:w-120">
               <div className="grid grid-cols-2 gap-4">
                 <div className="col-span-1 w-full rounded-md bg-slate-100 p-4 dark:bg-slate-900">
                   <div className="mb-1 font-medium">
@@ -69,7 +69,7 @@ export function MegaMenu() {
                   <Link href="/explore" prefetch={false}>
                     <span className="flex items-center decoration-slate-400 hover:underline dark:decoration-slate-600">
                       Browse all wines
-                      <ArrowSmallRightIcon className=" h-4 w-4" />
+                      <ArrowSmallRightIcon className="h-4 w-4" />
                     </span>
                   </Link>
                 </div>
@@ -81,7 +81,7 @@ export function MegaMenu() {
         <NavigationMenuItem>
           <NavigationMenuTrigger>Regions</NavigationMenuTrigger>
           <NavigationMenuContent>
-            <div className="w-[21rem] p-3 lg:w-[38rem]">
+            <div className="w-84 p-3 lg:w-152">
               <div className="grid w-full grid-cols-4 gap-4">
                 <div className="col-span-2">
                   <div className="grid w-full grid-cols-5 rounded-md bg-slate-100 px-4 py-2 dark:bg-slate-900">
@@ -208,9 +208,9 @@ export function MegaMenu() {
                   />
                   <div className="pt-2 text-sm">
                     <Link href="/explore" prefetch={false}>
-                      <span className="flex items-center text-slate-600  decoration-slate-400 hover:underline dark:text-slate-400 dark:decoration-slate-600">
+                      <span className="flex items-center text-slate-600 decoration-slate-400 hover:underline dark:text-slate-400 dark:decoration-slate-600">
                         {"All regions"}
-                        <ArrowSmallRightIcon className=" h-4 w-4" />
+                        <ArrowSmallRightIcon className="h-4 w-4" />
                       </span>
                     </Link>
                   </div>
@@ -259,7 +259,7 @@ export function MegaMenu() {
         <NavigationMenuItem>
           <NavigationMenuTrigger>Grapes</NavigationMenuTrigger>
           <NavigationMenuContent>
-            <div className="w-[21rem] p-3 lg:w-[30rem]">
+            <div className="w-84 p-3 lg:w-120">
               <div className="grid grid-cols-3 gap-4">
                 <div className="col-span-1 w-full rounded-md bg-slate-100 p-4 dark:bg-slate-900">
                   <MegaMenuItem
@@ -312,7 +312,7 @@ export function MegaMenu() {
                   <Link href="/explore" prefetch={false}>
                     <span className="flex items-center decoration-slate-400 hover:underline dark:decoration-slate-600">
                       Browse all grapes
-                      <ArrowSmallRightIcon className=" h-4 w-4" />
+                      <ArrowSmallRightIcon className="h-4 w-4" />
                     </span>
                   </Link>
                 </div>

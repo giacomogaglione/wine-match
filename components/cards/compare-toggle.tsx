@@ -16,7 +16,7 @@ export default function CompareToggle({ wine }: { wine: WineSummary }) {
   const isFull = !inList && compareList.length >= MAX_COMPARE
 
   return (
-    <div className="w-full px-4 pb-4 pt-1 text-sm font-medium text-slate-800 dark:text-slate-300">
+    <div className="w-full px-4 pt-1 pb-4 text-sm font-medium text-slate-800 dark:text-slate-300">
       <TogglePrimitive.Root
         pressed={inList}
         disabled={isFull}
@@ -26,7 +26,7 @@ export default function CompareToggle({ wine }: { wine: WineSummary }) {
         title={
           isFull ? `You can compare up to ${MAX_COMPARE} wines` : undefined
         }
-        className="absolute bottom-3 right-6 flex cursor-pointer items-center rounded-md border border-transparent bg-slate-200 px-2 py-1 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:shadow-none dark:bg-slate-700/50"
+        className="absolute right-6 bottom-3 flex cursor-pointer items-center rounded-md border border-transparent bg-slate-200 px-2 py-1 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:shadow-none dark:bg-slate-700/50"
       >
         {inList ? (
           <StarIconSolid

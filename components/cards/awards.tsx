@@ -11,12 +11,12 @@ type Props = {
 
 export default function Awards({ wine }: Props) {
   return (
-    <div className="mb-4 mt-2 flex flex-wrap">
+    <div className="mt-2 mb-4 flex flex-wrap">
       <TooltipPrimitive.Provider>
         {wineAwards(wine).map((award) => (
           <TooltipPrimitive.Root key={award.label}>
             <TooltipPrimitive.Trigger asChild>
-              <div className="z-50 mb-2 mr-2 w-fit rounded-md bg-slate-300/50 px-1 py-px text-xs dark:bg-slate-700/50">
+              <div className="z-50 mr-2 mb-2 w-fit rounded-md bg-slate-300/50 px-1 py-px text-xs dark:bg-slate-700/50">
                 <span className="mr-1 rounded-l-md bg-slate-100/70 px-1 font-medium text-indigo-500 dark:bg-slate-800 dark:text-indigo-600">
                   {award.label}
                 </span>
@@ -28,10 +28,10 @@ export default function Awards({ wine }: Props) {
             <TooltipPrimitive.Content
               sideOffset={2}
               className={cn(
-                "radix-side-top:animate-slide-down-fade",
-                "radix-side-right:animate-slide-left-fade",
-                "radix-side-bottom:animate-slide-up-fade",
-                "radix-side-left:animate-slide-right-fade",
+                "data-[side=top]:animate-slide-down-fade",
+                "data-[side=right]:animate-slide-left-fade",
+                "data-[side=bottom]:animate-slide-up-fade",
+                "data-[side=left]:animate-slide-right-fade",
                 "inline-flex items-center rounded-md px-4 py-2.5",
                 "bg-white dark:bg-slate-800"
               )}

@@ -46,14 +46,14 @@ export function MobileMenu() {
           <Bars3Icon className="h-6 w-6" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="mr-4 mt-2 w-44 p-2">
+      <DropdownMenuContent className="mt-2 mr-4 w-44 p-2">
         {user ? (
           <DropdownMenuGroup>
             {itemsaccount.map((itemaccount) => (
               <DropdownMenuItem key={itemaccount.href}>
                 <Link
                   href={itemaccount.href}
-                  className="flex items-center rounded-lg text-sm text-slate-600 transition duration-150 ease-in-out hover:bg-slate-50 focus:outline-none dark:text-slate-400 dark:hover:bg-slate-700"
+                  className="flex items-center rounded-lg text-sm text-slate-600 transition duration-150 ease-in-out hover:bg-slate-50 focus:outline-hidden dark:text-slate-400 dark:hover:bg-slate-700"
                 >
                   <itemaccount.icon aria-hidden="true" />
                   {itemaccount.label}
@@ -66,7 +66,7 @@ export function MobileMenu() {
                 <DropdownMenuItem key={item.href}>
                   <Link
                     href={item.href}
-                    className="flex items-center rounded-lg text-sm text-slate-600 transition duration-150 ease-in-out hover:bg-slate-50 focus:outline-none dark:text-slate-400 dark:hover:bg-slate-700"
+                    className="flex items-center rounded-lg text-sm text-slate-600 transition duration-150 ease-in-out hover:bg-slate-50 focus:outline-hidden dark:text-slate-400 dark:hover:bg-slate-700"
                   >
                     {item.label}
                   </Link>
@@ -80,7 +80,7 @@ export function MobileMenu() {
               <DropdownMenuItem>
                 <Link
                   href=""
-                  className="w-full items-center justify-between rounded-md border border-slate-400 px-3 py-1 text-center text-sm font-semibold text-slate-600 focus:outline-none dark:text-slate-400"
+                  className="w-full items-center justify-between rounded-md border border-slate-400 px-3 py-1 text-center text-sm font-semibold text-slate-600 focus:outline-hidden dark:text-slate-400"
                 >
                   Login
                 </Link>
@@ -88,7 +88,7 @@ export function MobileMenu() {
               <DropdownMenuItem>
                 <Link
                   href=""
-                  className="my-1 w-full rounded-md bg-indigo-500 px-3 py-1 text-center text-sm font-semibold text-slate-100 hover:bg-indigo-600 focus:outline-none"
+                  className="my-1 w-full rounded-md bg-indigo-500 px-3 py-1 text-center text-sm font-semibold text-slate-100 hover:bg-indigo-600 focus:outline-hidden"
                 >
                   Sign Up
                 </Link>
@@ -101,7 +101,7 @@ export function MobileMenu() {
                 <DropdownMenuItem key={item.href}>
                   <Link
                     href={item.href}
-                    className="flex items-center rounded-lg text-sm text-slate-600 transition duration-150 ease-in-out hover:bg-slate-50 focus:outline-none dark:text-slate-400 dark:hover:bg-slate-700"
+                    className="flex items-center rounded-lg text-sm text-slate-600 transition duration-150 ease-in-out hover:bg-slate-50 focus:outline-hidden dark:text-slate-400 dark:hover:bg-slate-700"
                   >
                     {item.label}
                   </Link>

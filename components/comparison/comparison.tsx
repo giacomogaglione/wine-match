@@ -29,8 +29,11 @@ export default function Comparison({ wines }: { wines: Wine[] }) {
             )}
           >
             <RemoveButton wineId={wine.id} wineName={wine.name} ids={ids} />
-            <h2 className="mb-2 rounded-xl bg-slate-100/60 p-3 pr-12 text-lg font-semibold text-slate-800 shadow-xl dark:bg-slate-800/60 dark:text-slate-300">
-              {wine.name}
+            <h2
+              title={wine.name}
+              className="mb-2 flex min-h-20 items-center rounded-xl bg-slate-100/60 p-3 pr-12 text-lg font-semibold text-slate-800 shadow-xl dark:bg-slate-800/60 dark:text-slate-300"
+            >
+              <span className="line-clamp-2">{wine.name}</span>
             </h2>
             <div className="mb-2">
               <BaseWineCard wine={wine} />
