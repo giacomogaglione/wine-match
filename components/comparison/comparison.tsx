@@ -1,3 +1,5 @@
+"use client"
+
 import Link from "next/link"
 import BaseWineCard from "@/components/cards/base-wine-card"
 import { useStore } from "@/store/compare-store"

@@ -1,14 +1,15 @@
+"use client"
+
 /* eslint-disable no-console */
 import "@algolia/autocomplete-theme-classic"
+
 import { Autocomplete } from "@/components/search/autocomplete/autocomplete"
 import { SearchItem, type Item } from "@/components/search/autocomplete/hit"
-import { searchClient } from "@/lib/search-client"
+import { indexName, searchClient } from "@/lib/search-client"
 import {
   getAlgoliaResults,
   type AutocompleteComponents,
 } from "@algolia/autocomplete-js"
-
-const indexName = process.env.NEXT_PUBLIC_ALGOLIA_INDEX_NAME
 
 export function Search() {
   return (

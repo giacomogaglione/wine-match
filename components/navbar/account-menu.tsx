@@ -1,5 +1,6 @@
+"use client"
+
 import Link from "next/link"
-import { useRouter } from "next/router"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -43,7 +44,6 @@ function IconWishlist() {
   )
 }
 export function AccountMenu() {
-  const router = useRouter()
   const supabaseClient = useSupabaseClient()
 
   return (
@@ -72,7 +72,7 @@ export function AccountMenu() {
               className="flex cursor-pointer items-center rounded-lg text-sm text-slate-600 transition duration-150 ease-in-out hover:bg-gray-50 focus:outline-none dark:text-slate-400"
               onClick={async () => {
                 await supabaseClient.auth.signOut()
-                router.push("/signin")
+                window.location.assign("/signin")
               }}
             >
               <ArrowRightOnRectangleIcon

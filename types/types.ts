@@ -1,4 +1,6 @@
-import { Database } from "./supabase"
+import type { Country, Producer, Region, Wine } from "@/db/schema"
+
+export type { Country, Producer, Region, Wine }
 
 export interface UserDetails {
   id: string
@@ -7,7 +9,29 @@ export interface UserDetails {
   avatar_url?: string
 }
 
-export type Wine = Database["public"]["Tables"]["wines"]["Row"]
-export type Producer = Database["public"]["Tables"]["producers"]["Row"]
-export type Country = Database["public"]["Tables"]["countries"]["Row"]
-export type Region = Database["public"]["Tables"]["regions"]["Row"]
+/**
+ * The fields a wine card needs. Database rows, Algolia search hits and the
+ * items in the compare list all satisfy it.
+ */
+export type WineSummary = { id: number } & Partial<
+  Pick<
+    Wine,
+    | "slug"
+    | "name"
+    | "image"
+    | "producer"
+    | "producer_slug"
+    | "region"
+    | "region_slug"
+    | "country"
+    | "country_slug"
+    | "country_flag"
+  >
+>
+
+export type Pairing = {
+  food_1?: string | null
+  food_2?: string | null
+  food_3?: string | null
+  food_4?: string | null
+}

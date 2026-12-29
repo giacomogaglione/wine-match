@@ -1,3 +1,5 @@
+"use client"
+
 import { useState } from "react"
 import Image from "next/image"
 
@@ -6,8 +8,8 @@ function cn(...classes: string[]) {
 }
 
 type Props = {
-  imgSrc: string
-  imgAlt: string
+  imgSrc?: string | null
+  imgAlt?: string | null
   isLarge?: boolean
   height?: number | string
 }
@@ -36,17 +38,19 @@ const BlurImage = ({
       className={`${imageContainerClassNames} relative overflow-hidden rounded-lg`}
       style={heightStyle}
     >
-      <Image
-        priority
-        src={imgSrc}
-        alt={imgAlt}
-        fill
-        sizes="(max-width: 768px) 20vw,
-              (max-width: 1200px) 15vw,
-              15vw"
-        className={imageClassNames}
-        onLoad={() => setLoading(false)}
-      />
+      {imgSrc && (
+        <Image
+          priority
+          src={imgSrc}
+          alt={imgAlt ?? ""}
+          fill
+          sizes="(max-width: 768px) 20vw,
+                (max-width: 1200px) 15vw,
+                15vw"
+          className={imageClassNames}
+          onLoad={() => setLoading(false)}
+        />
+      )}
     </div>
   )
 }

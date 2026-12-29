@@ -1,3 +1,5 @@
+"use client"
+
 import React, { useEffect, useRef } from "react"
 import {
   RefinementList,
@@ -51,10 +53,18 @@ export function Filters() {
     uiStateRef.current = uiState
   }, [uiState])
 
-  // Apply latest uiState to InstantSearch as the component is unmounted
+  // Apply latest uiState to InstantSearch as the component is unmounted, so
+  // refinements survive closing the mobile filters dialog.
   useEffect(() => {
     return () => {
-      setTimeout(() => setUiState(uiStateRef.current))
+      setTimeout(() => {
+        try {
+          setUiState(uiStateRef.current)
+        } catch {
+          // The whole search page was unmounted (navigation), so InstantSearch
+          // is already stopped and there is no state left to restore.
+        }
+      })
     }
   }, [setUiState])
 

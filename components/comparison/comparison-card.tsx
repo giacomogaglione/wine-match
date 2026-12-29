@@ -1,3 +1,5 @@
+"use client"
+
 import { ReactNode, useEffect, useState } from "react"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/compare-store"

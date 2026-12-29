@@ -1,3 +1,5 @@
+"use client"
+
 import { AwardsSection } from "@/components/comparison/costants"
 import { cn } from "@/lib/utils"
 import * as TooltipPrimitive from "@radix-ui/react-tooltip"

@@ -1,3 +1,5 @@
+"use client"
+
 import Link from "next/link"
 import Logo from "@/components/navbar/logo"
 import ThemeToggle from "@/components/navbar/theme-toggle"

@@ -1,3 +1,5 @@
+"use client"
+
 import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { MoonIcon, SunIcon } from "@heroicons/react/24/outline"

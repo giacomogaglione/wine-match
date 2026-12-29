@@ -1,3 +1,6 @@
+"use client"
+
+import { useState } from "react"
 import dynamic from "next/dynamic"
 import Hit from "@/components/search/instantsearch/hit"
 import { InfiniteHits } from "@/components/search/instantsearch/infinite-hits"
@@ -5,9 +8,9 @@ import SearchBar from "@/components/search/instantsearch/search-bar"
 import getRouting from "@/components/search/routing"
 import { Button } from "@/components/ui/button"
 import { DialogContent, DialogTrigger } from "@/components/ui/dialog"
-import { searchClient } from "@/lib/search-client"
+import { indexName, searchClient } from "@/lib/search-client"
 import { FunnelIcon } from "@heroicons/react/24/outline"
-import { InstantSearch } from "react-instantsearch"
+import { CurrentRefinements, InstantSearch } from "react-instantsearch"
 
 const ToastCompare = dynamic(
   () => import("@/components/comparison/toast-compare")
@@ -27,10 +30,9 @@ const VirtualFilters = dynamic(() =>
   )
 )
 
-const indexName = process.env.NEXT_PUBLIC_ALGOLIA_INDEX_NAME
-const routing = getRouting(indexName)
+export function ExploreSearch() {
+  const [routing] = useState(() => getRouting(indexName))
 
-export default function Home() {
   return (
     <>
       <InstantSearch
@@ -40,11 +42,19 @@ export default function Home() {
       >
         <SearchBar />
         <div className="mx-auto">
-          <div className="fixed inset-0 left-[max(0px,calc(50%-39rem))] right-auto top-[9rem] z-20 hidden w-[19rem] overflow-auto rounded-lg px-2 pb-10 text-slate-600 dark:text-slate-400 lg:block">
+          <div className="dark-text-slate-400 fixed inset-0 left-[max(0px,calc(50%-39rem))] right-auto top-[9rem] z-20 hidden w-[19rem] overflow-auto rounded-lg px-2 pb-10 text-slate-600 lg:block">
+            <CurrentRefinements
+              classNames={{
+                root: "ml-2 text-sm text-slate-600 dark:text-slate-400",
+                list: "flex flex-wrap",
+                item: "px-2 mr-1 my-1 py-[0.75] text-xs items-center justify-center rounded-full border border-slate-100 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:border-slate-500 dark:hover:border-slate-500",
+                label: "cursor-pointer text-xs",
+              }}
+            />
             <VirtualFilters />
             <Filters />
           </div>
-          <div className="md:hidden lg:hidden">
+          <div className="lg:hidden">
             <Dialog>
               <DialogTrigger asChild>
                 <Button

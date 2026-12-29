@@ -1,11 +1,13 @@
-import { Fragment, createElement, useEffect, useRef } from "react"
+"use client"
+
+import { createElement, Fragment, useEffect, useRef } from "react"
 import { autocomplete } from "@algolia/autocomplete-js"
-import { createRoot } from "react-dom/client"
+import { createRoot, type Root } from "react-dom/client"
 
 export function Autocomplete(props) {
-  const containerRef = useRef(null)
-  const panelRootRef = useRef(null)
-  const rootRef = useRef(null)
+  const containerRef = useRef<HTMLDivElement>(null)
+  const panelRootRef = useRef<Root | null>(null)
+  const rootRef = useRef<HTMLElement | null>(null)
   useEffect(() => {
     if (!containerRef.current) {
       return undefined
@@ -23,7 +25,7 @@ export function Autocomplete(props) {
           panelRootRef.current = createRoot(root)
         }
 
-        panelRootRef.current.render(children)
+        panelRootRef.current?.render(children)
       },
       ...props,
     })

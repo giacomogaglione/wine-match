@@ -1,17 +1,19 @@
-import dynamic from "next/dynamic"
 import Link from "next/link"
+import WineCard from "@/components/cards/wine-card"
+import Features from "@/components/home-features"
+import { Search as SearchBar } from "@/components/search/autocomplete/search-bar"
 import { getWineCardsByCountry, getWineCardsByIds } from "@/lib/queries"
 
-const SearchBar = dynamic(() =>
-  import("@/components/search/autocomplete/search-bar").then(
-    (mod) => mod.Search
-  )
-)
-const Features = dynamic(() => import("@/components/home-features"))
+export const dynamic = "force-static"
 
-const WineCard = dynamic(() => import("@/components/cards/wine-card"))
+const BEST_PICK_IDS = [188, 7158, 38]
 
-export default function Page({ bestPicks, italyMostPopular }) {
+export default async function HomePage() {
+  const [bestPicks, italyMostPopular] = await Promise.all([
+    getWineCardsByIds(BEST_PICK_IDS),
+    getWineCardsByCountry("Italy", 3),
+  ])
+
   return (
     <>
       <div className="relative mx-auto max-w-5xl pt-10 lg:pt-32">
@@ -72,17 +74,4 @@ export default function Page({ bestPicks, italyMostPopular }) {
       </div>
     </>
   )
-}
-
-const BEST_PICK_IDS = [188, 7158, 38]
-
-export const getStaticProps = async () => {
-  const [bestPicks, italyMostPopular] = await Promise.all([
-    getWineCardsByIds(BEST_PICK_IDS),
-    getWineCardsByCountry("Italy", 3),
-  ])
-
-  return {
-    props: { bestPicks, italyMostPopular },
-  }
 }

@@ -1,7 +1,9 @@
+"use client"
+
 import ToastCompare from "@/components/comparison/toast-compare"
 import Hit from "@/components/search/instantsearch/hit"
 import SearchBar from "@/components/search/instantsearch/search-bar"
-import { searchClient } from "@/lib/search-client"
+import { indexName, searchClient } from "@/lib/search-client"
 import {
   Configure,
   Hits,
@@ -9,8 +11,6 @@ import {
   Menu,
   Pagination,
 } from "react-instantsearch"
-
-const indexName = process.env.NEXT_PUBLIC_ALGOLIA_INDEX_NAME
 
 export default function PageInstantSearch({ attribute, filters }) {
   return (

@@ -1,3 +1,5 @@
+"use client"
+
 import { useEffect, useState } from "react"
 import Toast from "@/components/ui/toast"
 import { useStore } from "@/store/compare-store"

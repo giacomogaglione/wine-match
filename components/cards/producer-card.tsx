@@ -1,7 +1,7 @@
-import Image from "next/image"
 import Link from "next/link"
 import BlurImage from "@/components/blur-image"
-import { Producer } from "@/types/types"
+import CountryFlag from "@/components/cards/country-flag"
+import type { Producer } from "@/types/types"
 
 interface IProducerCardProps {
   producer: Producer
@@ -14,17 +14,7 @@ export default function ProducerCard({ producer }: IProducerCardProps) {
       <div className="w-full px-4 pb-2 pt-1 text-sm font-medium text-slate-800 dark:text-slate-300">
         <Link href={`/producers/${producer.slug}`}>{producer.name} </Link>
         <div className="mb-10 mt-1 flex items-center text-sm font-normal text-slate-600 dark:text-slate-400">
-          <div className="relative mr-2 h-4 w-4 rounded-full">
-            <Image
-              src={producer.country_flag}
-              alt={producer.country}
-              fill
-              className="rounded-full object-cover"
-              sizes="(max-width: 768px) 15vw,
-              (max-width: 1200px) 10vw,
-              5vw"
-            />
-          </div>
+          <CountryFlag src={producer.country_flag} country={producer.country} />
           <span className="hover:underline hover:decoration-slate-400 dark:hover:decoration-slate-600">
             {producer.region}
           </span>

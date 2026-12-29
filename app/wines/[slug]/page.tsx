@@ -1,23 +1,51 @@
+import { cache } from "react"
+import type { Metadata } from "next"
 import Link from "next/link"
-import { useRouter } from "next/router"
+import { notFound } from "next/navigation"
 import BlurImage from "@/components/blur-image"
 import {
   EnjoySection,
   MainSection,
   OrganolepticSection,
 } from "@/components/comparison/costants"
-import Seo from "@/components/seo"
 import { getWineBySlug } from "@/lib/queries"
+import type { Pairing } from "@/types/types"
 
-export default function Wine({ wine, relatedProducts }) {
-  const router = useRouter()
+type Props = { params: Promise<{ slug: string }> }
 
-  if (router.isFallback) {
-    return <div>Loading...</div>
+// Wine pages are rendered on first visit and then cached, instead of
+// building all ~8,000 of them on every deploy.
+export const dynamic = "force-static"
+
+export function generateStaticParams() {
+  return []
+}
+
+const getWine = cache(getWineBySlug)
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params
+  const wine = await getWine(decodeURIComponent(slug))
+
+  if (!wine) return {}
+
+  return {
+    title: wine.name,
+    openGraph: wine.image ? { images: [wine.image] } : undefined,
   }
+}
+
+export default async function WinePage({ params }: Props) {
+  const { slug } = await params
+  const wine = await getWine(decodeURIComponent(slug))
+
+  if (!wine) notFound()
+
+  // Food pairings lived only in the old database.
+  const relatedProducts = null as Pairing | null
+
   return (
     <>
-      <Seo title={`${wine.name} - Wine Match`} image={wine.image} />
       <div className="text-sm text-slate-600 dark:text-slate-400">
         <Link
           href={`/explore`}
@@ -187,24 +215,4 @@ export default function Wine({ wine, relatedProducts }) {
       </div>
     </>
   )
-}
-
-// Wine pages are rendered on first visit and then cached, instead of
-// building all ~8,000 of them on every deploy.
-export async function getStaticPaths() {
-  return { paths: [], fallback: "blocking" }
-}
-
-export async function getStaticProps({ params }) {
-  const wine = await getWineBySlug(params.slug)
-
-  if (!wine) return { notFound: true }
-
-  return {
-    props: {
-      wine,
-      // Food pairings lived only in the old database.
-      relatedProducts: null,
-    },
-  }
 }

@@ -5,7 +5,7 @@ import { useUser } from "@/utils/use-user"
 export default function WishlistPage() {
   const { user } = useUser()
 
-  const [wishlistedProducts, setWishlistedProducts] = useState([])
+  const [wishlistedProducts, setWishlistedProducts] = useState<any[]>([])
   const [loadingWishlistedProducts, setLoadingWishlistedProducts] =
     useState(true)
 
@@ -37,7 +37,7 @@ export default function WishlistPage() {
       const { error } = await client
         .from("wishlist")
         .delete()
-        .eq("user_id", user.id)
+        .eq("user_id", user?.id)
         .eq("wines", productId)
 
       if (error) throw error

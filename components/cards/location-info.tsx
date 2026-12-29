@@ -1,25 +1,15 @@
-import Image from "next/image"
 import Link from "next/link"
-import { Wine } from "@/types/types"
+import CountryFlag from "@/components/cards/country-flag"
+import type { WineSummary } from "@/types/types"
 
 interface ILocationInfoProps {
-  wine?: Wine
+  wine: WineSummary
 }
 
 export default function LocationInfo({ wine }: ILocationInfoProps) {
   return (
     <div className="mt-1 flex items-center text-sm font-normal text-slate-600 dark:text-slate-400">
-      <div className="relative mr-2 h-4 w-4 rounded-full">
-        <Image
-          src={wine.country_flag}
-          alt={wine.country}
-          fill
-          className="rounded-full object-cover"
-          sizes="(max-width: 768px) 15vw,
-        (max-width: 1200px) 10vw,
-        5vw"
-        />
-      </div>
+      <CountryFlag src={wine.country_flag} country={wine.country} />
       <Link
         href={`/regions/${wine.region_slug}`}
         className="hover:underline hover:decoration-slate-400 dark:hover:decoration-slate-600"

@@ -1,3 +1,5 @@
+"use client"
+
 import { useRef, useState, type ChangeEvent } from "react"
 import { MagnifyingGlassIcon } from "@heroicons/react/24/outline"
 import { useSearchBox, UseSearchBoxProps } from "react-instantsearch"

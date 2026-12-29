@@ -1,13 +1,13 @@
 import Link from "next/link"
 import BlurImage from "@/components/blur-image"
-import { Wine } from "@/types/types"
+import type { WineSummary } from "@/types/types"
 
 import Awards from "./awards"
 import CompareToggle from "./compare-toggle"
 import LocationInfo from "./location-info"
 
 interface IWineCardProps {
-  wine?: Wine
+  wine: WineSummary
   compareToggle?: boolean
 }
 

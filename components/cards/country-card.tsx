@@ -1,9 +1,9 @@
 import Link from "next/link"
 import BlurImage from "@/components/blur-image"
-import { Country } from "@/types/types"
+import type { Country } from "@/types/types"
 
 interface ICountryCardProps {
-  country?: Country
+  country: Country
 }
 
 export default function CountryCard({ country }: ICountryCardProps) {

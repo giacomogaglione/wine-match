@@ -1,18 +1,17 @@
+"use client"
+
 import Hit from "@/components/search/instantsearch/hit"
 import SearchBar from "@/components/search/instantsearch/search-bar"
-import Seo from "@/components/seo"
-import { getRegionBySlug, getRegions } from "@/lib/queries"
-import { searchClient } from "@/lib/search-client"
+import { indexName, searchClient } from "@/lib/search-client"
 import { Configure, Hits, InstantSearch, Pagination } from "react-instantsearch"
 
-export default function Region({ region }) {
+export function RegionSearch({ region }: { region: { name: string } }) {
   return (
     <>
-      <Seo title={`${region.name} - Wine Match`} />
       <div className="mt-2 text-xl font-semibold text-slate-800 dark:text-slate-300">
         {region.name}
       </div>
-      <InstantSearch searchClient={searchClient} indexName="prod_wines">
+      <InstantSearch searchClient={searchClient} indexName={indexName}>
         <Configure filters={`region:"${region.name}"`} />
         <SearchBar />
         <Hits
@@ -34,23 +33,4 @@ export default function Region({ region }) {
       </InstantSearch>
     </>
   )
-}
-
-export const getStaticPaths = async () => {
-  const regions = await getRegions()
-
-  return {
-    paths: regions.map((region) => ({ params: { slug: region.slug } })),
-    fallback: false,
-  }
-}
-
-export async function getStaticProps({ params }) {
-  const region = await getRegionBySlug(params.slug)
-
-  if (!region) return { notFound: true }
-
-  return {
-    props: { region },
-  }
 }

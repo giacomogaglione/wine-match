@@ -1,10 +1,10 @@
-import Image from "next/image"
 import Link from "next/link"
 import BlurImage from "@/components/blur-image"
-import { Wine } from "@/types/types"
+import CountryFlag from "@/components/cards/country-flag"
+import type { WineSummary } from "@/types/types"
 
 interface IBaseWineCardProps {
-  wine?: Wine
+  wine: WineSummary
 }
 
 export default function BaseWineCard({ wine }: IBaseWineCardProps) {
@@ -21,17 +21,7 @@ export default function BaseWineCard({ wine }: IBaseWineCardProps) {
         </Link>
         <br />
         <div className="mt-3 mb-6 flex items-center text-sm font-normal text-slate-600 dark:text-slate-400">
-          <div className="relative mr-2 h-4 w-4 rounded-full">
-            <Image
-              src={wine.country_flag}
-              alt={wine.country}
-              fill
-              className="rounded-full object-cover"
-              sizes="(max-width: 768px) 15vw,
-              (max-width: 1200px) 10vw,
-              5vw"
-            />
-          </div>
+          <CountryFlag src={wine.country_flag} country={wine.country} />
           <Link
             href={`/regions/${wine.region_slug}`}
             className="hover:underline hover:decoration-slate-400 dark:hover:decoration-slate-600"

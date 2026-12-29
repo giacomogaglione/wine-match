@@ -1,8 +1,10 @@
+"use client"
+
 import { useEffect, useState } from "react"
 import Comparison from "@/components/comparison/comparison"
 import { useStore } from "@/store/compare-store"
 
-export default function ComparePage() {
+export function CompareView() {
   const compareList = useStore((state) => state.compareList)
   const compareLength = compareList.length
   const [myCompareLength, setCompareLength] = useState(0)

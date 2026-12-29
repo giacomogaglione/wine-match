@@ -1,11 +1,38 @@
-import Image from "next/image"
+import { cache } from "react"
+import type { Metadata } from "next"
 import Link from "next/link"
+import { notFound } from "next/navigation"
 import BlurImage from "@/components/blur-image"
+import CountryFlag from "@/components/cards/country-flag"
 import WineCard from "@/components/cards/wine-card"
-import Seo from "@/components/seo"
 import { getProducerBySlug, getWinesByProducer } from "@/lib/queries"
 
-export default function Producers({ producer, relatedWines }) {
+type Props = { params: Promise<{ slug: string }> }
+
+// Rendered on first visit and then cached (there are ~1,700 producers).
+export const dynamic = "force-static"
+
+export function generateStaticParams() {
+  return []
+}
+
+const getProducer = cache(getProducerBySlug)
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params
+  const producer = await getProducer(decodeURIComponent(slug))
+
+  return producer ? { title: producer.name } : {}
+}
+
+export default async function ProducerPage({ params }: Props) {
+  const { slug } = await params
+  const producer = await getProducer(decodeURIComponent(slug))
+
+  if (!producer) notFound()
+
+  const relatedWines = await getWinesByProducer(producer.slug, 3)
+
   const items = [
     { label: "Foundation year", content: producer?.foundation_year },
     { label: "Hectares of vineyards", content: producer?.hectares },
@@ -17,22 +44,14 @@ export default function Producers({ producer, relatedWines }) {
 
   return (
     <>
-      <Seo title={`${producer.name} - Wine Match`} />
       <div className="mt-3 flex w-full items-center py-2">
         <div className="text-2xl font-bold text-slate-800 dark:text-slate-300">
           {producer.name}
           <div className="my-1 flex items-center text-sm font-normal text-slate-600 dark:text-slate-400">
-            <div className="relative mr-2 h-4 w-4 rounded-full">
-              <Image
-                src={producer.country_flag}
-                alt={producer.country}
-                fill
-                className="rounded-full object-cover"
-                sizes="(max-width: 768px) 15vw,
-              (max-width: 1200px) 10vw,
-              5vw"
-              />
-            </div>
+            <CountryFlag
+              src={producer.country_flag}
+              country={producer.country}
+            />
             <Link
               href={`/regions/${producer.region_slug}`}
               className="hover:underline hover:decoration-slate-400 dark:hover:decoration-slate-600"
@@ -105,21 +124,4 @@ export default function Producers({ producer, relatedWines }) {
       </div>
     </>
   )
-}
-
-// Rendered on first visit and then cached (there are ~1,700 producers).
-export const getStaticPaths = async () => {
-  return { paths: [], fallback: "blocking" }
-}
-
-export async function getStaticProps({ params }) {
-  const producer = await getProducerBySlug(params.slug)
-
-  if (!producer) return { notFound: true }
-
-  const relatedWines = await getWinesByProducer(params.slug, 3)
-
-  return {
-    props: { producer, relatedWines },
-  }
 }

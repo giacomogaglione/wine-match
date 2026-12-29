@@ -1,7 +1,7 @@
 import Link from "next/link"
 
 interface MegaMenuItemProps {
-  href?: string
+  href: string
   text?: string
 }
 
