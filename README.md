@@ -6,7 +6,7 @@ The most extensive source of wines, spumanti and champagnes.
 
 
 - **Framework**: [Next.js](https://nextjs.org/)
-- **Database**: [Supabase](https://supabase.com)
+- **Database**: [Neon](https://neon.tech) Postgres with [Drizzle ORM](https://orm.drizzle.team)
 - **Deployment**: [Vercel](https://vercel.com)
 - **Search**: [Algolia](https://algolia.com)
 - **State Management**: [Zustand](https://github.com/pmndrs/zustand)
@@ -35,7 +35,12 @@ pnpm install
 pnpm dev
 ```
 
-Create `.env` file.
+Create `.env.local` with the Algolia keys and `DATABASE_URL` (Neon).
+
+```bash
+pnpm db:migrate   # apply migrations in db/migrations
+pnpm db:seed      # load wines from data/algolia-wines.json
+```
 
 ## License
 

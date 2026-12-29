@@ -1,0 +1,280 @@
+import { cache } from "react"
+import type { Metadata } from "next"
+import Link from "next/link"
+import { notFound } from "next/navigation"
+import { SectionHeading } from "@/components/section-heading"
+import { Badge } from "@/components/ui/badge"
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb"
+import { Awards } from "@/components/wine/awards"
+import { BottleImage } from "@/components/wine/bottle-image"
+import { CompareToggle } from "@/components/wine/compare-toggle"
+import { CountryFlag } from "@/components/wine/country-flag"
+import { FactList } from "@/components/wine/fact-list"
+import { WineCard, WineGrid } from "@/components/wine/wine-card"
+import {
+  getPairingFoods,
+  getWineBySlug,
+  getWinesByProducer,
+} from "@/lib/queries"
+import { cn } from "@/lib/utils"
+import {
+  EnjoySection,
+  MainSection,
+  OrganolepticSection,
+  presentFacts,
+  wineTypeColor,
+} from "@/lib/wine-facts"
+
+type Props = { params: Promise<{ slug: string }> }
+
+// Wine pages are rendered on first visit and then cached, instead of
+// building all ~8,000 of them on every deploy.
+export const dynamic = "force-static"
+
+export function generateStaticParams() {
+  return []
+}
+
+const getWine = cache(getWineBySlug)
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params
+  const wine = await getWine(decodeURIComponent(slug))
+
+  if (!wine) return {}
+
+  return {
+    title: wine.name,
+    description: wine.desc_short ?? undefined,
+    openGraph: wine.image ? { images: [wine.image] } : undefined,
+  }
+}
+
+export default async function WinePage({ params }: Props) {
+  const { slug } = await params
+  const wine = await getWine(decodeURIComponent(slug))
+
+  if (!wine) notFound()
+
+  const [pairings, producerWines] = await Promise.all([
+    getPairingFoods(wine.pairing_id),
+    getWinesByProducer(wine.producer_slug ?? "", 5),
+  ])
+  const moreFromProducer = producerWines
+    .filter((other) => other.id !== wine.id)
+    .slice(0, 4)
+
+  // Producer, region and type are already shown above the title.
+  const facts = presentFacts(MainSection, wine).filter(
+    (fact) => !["Producer", "Region", "Category"].includes(fact.label)
+  )
+  const tasting = presentFacts(OrganolepticSection, wine)
+  const serving = presentFacts(EnjoySection, wine)
+
+  return (
+    <div className="container-page pt-6">
+      <Breadcrumb>
+        <BreadcrumbList>
+          <BreadcrumbItem>
+            <BreadcrumbLink asChild>
+              <Link href="/explore">Wines</Link>
+            </BreadcrumbLink>
+          </BreadcrumbItem>
+          {wine.country && (
+            <>
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>
+                <BreadcrumbLink asChild>
+                  <Link href={`/countries/${wine.country_slug}`}>
+                    {wine.country}
+                  </Link>
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+            </>
+          )}
+          {wine.region && (
+            <>
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>
+                <BreadcrumbLink asChild>
+                  <Link href={`/regions/${wine.region_slug}`}>
+                    {wine.region}
+                  </Link>
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+            </>
+          )}
+          <BreadcrumbSeparator className="hidden sm:block" />
+          <BreadcrumbItem className="hidden sm:block">
+            <BreadcrumbPage>{wine.name}</BreadcrumbPage>
+          </BreadcrumbItem>
+        </BreadcrumbList>
+      </Breadcrumb>
+
+      <div className="mt-6 grid gap-8 lg:grid-cols-12 lg:gap-12">
+        <div className="lg:col-span-5">
+          <BottleImage
+            src={wine.image}
+            alt={wine.name}
+            priority
+            sizes="(max-width: 1024px) 100vw, 40vw"
+            className="aspect-square lg:sticky lg:top-24 lg:aspect-[4/5]"
+          />
+        </div>
+
+        <div className="flex flex-col gap-8 lg:col-span-7">
+          <header>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+              {wine.type && (
+                <span className="flex items-center gap-1.5">
+                  <span
+                    className={cn(
+                      "size-2 rounded-full",
+                      wineTypeColor(wine.type)
+                    )}
+                    aria-hidden="true"
+                  />
+                  {wine.type}
+                </span>
+              )}
+              {wine.year && <span>{wine.year}</span>}
+              {wine.classification && <span>{wine.classification}</span>}
+            </div>
+            <h1 className="mt-2 font-display text-4xl leading-tight font-semibold text-balance sm:text-5xl">
+              {wine.name}
+            </h1>
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+              {wine.producer && (
+                <Link
+                  href={`/producers/${wine.producer_slug}`}
+                  className="font-medium text-primary hover:underline"
+                >
+                  {wine.producer}
+                </Link>
+              )}
+              {(wine.region || wine.country) && (
+                <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                  <CountryFlag src={wine.country_flag} />
+                  {[wine.region, wine.country].filter(Boolean).join(" · ")}
+                </span>
+              )}
+            </div>
+            {wine.desc_short && (
+              <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
+                {wine.desc_short}
+              </p>
+            )}
+            <CompareToggle wine={wine} variant="full" className="mt-6" />
+          </header>
+
+          <section
+            aria-labelledby="scores"
+            className="rounded-2xl border bg-card p-6"
+          >
+            <h2 id="scores" className="mb-4 font-display text-2xl font-medium">
+              Critic scores
+            </h2>
+            <Awards wine={wine} />
+          </section>
+
+          {facts.length > 0 && (
+            <section aria-labelledby="facts">
+              <h2 id="facts" className="mb-3 font-display text-2xl font-medium">
+                About this wine
+              </h2>
+              <FactList facts={facts} />
+            </section>
+          )}
+
+          {tasting.length > 0 && (
+            <section aria-labelledby="tasting">
+              <h2
+                id="tasting"
+                className="mb-3 font-display text-2xl font-medium"
+              >
+                Tasting notes
+              </h2>
+              <div className="grid gap-3 sm:grid-cols-3">
+                {tasting.map((note) => (
+                  <div
+                    key={note.label}
+                    className="rounded-xl border bg-card p-4"
+                  >
+                    <div className="text-xs font-medium tracking-widest text-primary uppercase">
+                      {note.label}
+                    </div>
+                    <p className="mt-2 text-sm leading-relaxed">{note.value}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {(serving.length > 0 || pairings.length > 0) && (
+            <section aria-labelledby="serving">
+              <h2
+                id="serving"
+                className="mb-3 font-display text-2xl font-medium"
+              >
+                Serving and pairing
+              </h2>
+              {serving.length > 0 && <FactList facts={serving} />}
+              {pairings.length > 0 && (
+                <div className="mt-4">
+                  <div className="mb-2 text-sm text-muted-foreground">
+                    Goes well with
+                  </div>
+                  <ul className="flex flex-wrap gap-2">
+                    {pairings.map((food) => (
+                      <li key={food}>
+                        <Badge
+                          variant="secondary"
+                          className="h-auto px-3 py-1 text-sm"
+                        >
+                          {food}
+                        </Badge>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </section>
+          )}
+
+          {wine.desc_long && (
+            <section aria-labelledby="story">
+              <h2 id="story" className="mb-3 font-display text-2xl font-medium">
+                The story
+              </h2>
+              <p className="leading-relaxed text-muted-foreground">
+                {wine.desc_long}
+              </p>
+            </section>
+          )}
+        </div>
+      </div>
+
+      {moreFromProducer.length > 0 && (
+        <section className="mt-20">
+          <SectionHeading
+            title={`More from ${wine.producer}`}
+            href={`/producers/${wine.producer_slug}`}
+            linkLabel="Producer page"
+          />
+          <WineGrid>
+            {moreFromProducer.map((other) => (
+              <WineCard key={other.id} wine={other} />
+            ))}
+          </WineGrid>
+        </section>
+      )}
+    </div>
+  )
+}

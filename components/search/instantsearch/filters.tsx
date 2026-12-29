@@ -1,45 +1,22 @@
-import React, { useEffect, useRef } from "react"
+"use client"
+
+import { useEffect, useRef } from "react"
+import { Button } from "@/components/ui/button"
+import { XIcon } from "lucide-react"
 import {
   RefinementList,
+  useClearRefinements,
+  useCurrentRefinements,
   useInstantSearch,
   useRefinementList,
-} from "react-instantsearch-hooks-web"
+} from "react-instantsearch"
 
-const items = [
-  {
-    label: "Wine Types",
-    attribute: "type",
-    searchable: false,
-    showMore: false,
-  },
-  {
-    label: "Grapes",
-    attribute: "_tags",
-    searchable: true,
-    searchablePlaceholder: "Search grapes",
-    showMore: true,
-  },
-  {
-    label: "Regions",
-    attribute: "region",
-    searchable: true,
-    searchablePlaceholder: "Search regions",
-    showMore: true,
-  },
-  {
-    label: "Countries",
-    attribute: "country",
-    searchable: true,
-    searchablePlaceholder: "Search countries",
-    showMore: true,
-  },
-  {
-    label: "Producers",
-    attribute: "producer",
-    searchable: true,
-    searchablePlaceholder: "Search producers",
-    showMore: true,
-  },
+const FACETS = [
+  { label: "Type", attribute: "type", search: undefined },
+  { label: "Country", attribute: "country", search: "Search countries" },
+  { label: "Region", attribute: "region", search: "Search regions" },
+  { label: "Grape", attribute: "_tags", search: "Search grapes" },
+  { label: "Producer", attribute: "producer", search: "Search producers" },
 ]
 
 export function Filters() {
@@ -51,49 +28,59 @@ export function Filters() {
     uiStateRef.current = uiState
   }, [uiState])
 
-  // Apply latest uiState to InstantSearch as the component is unmounted
+  // Apply latest uiState to InstantSearch as the component is unmounted, so
+  // refinements survive closing the mobile filters sheet.
   useEffect(() => {
     return () => {
-      setTimeout(() => setUiState(uiStateRef.current))
+      setTimeout(() => {
+        try {
+          setUiState(uiStateRef.current)
+        } catch {
+          // The whole search page was unmounted (navigation), so InstantSearch
+          // is already stopped and there is no state left to restore.
+        }
+      })
     }
   }, [setUiState])
 
   return (
-    <>
-      {items.map((item) => (
-        <div key={item.attribute} className="mr-4">
-          <div className="text-medium mt-4 mb-1 font-semibold text-slate-800 dark:text-slate-400 ">
-            {item.label}
-          </div>
+    <div className="flex flex-col gap-6">
+      {FACETS.map((facet) => (
+        <fieldset key={facet.attribute}>
+          <legend className="mb-2 text-sm font-semibold">{facet.label}</legend>
           <RefinementList
-            attribute={item.attribute}
-            limit={4}
-            showMore={item.showMore}
-            showMoreLimit={10}
-            sortBy={["count:desc"]}
-            searchable={item.searchable}
-            searchablePlaceholder={item?.searchablePlaceholder}
+            attribute={facet.attribute}
+            limit={5}
+            showMore={Boolean(facet.search)}
+            showMoreLimit={15}
+            sortBy={["isRefined", "count:desc"]}
+            searchable={Boolean(facet.search)}
+            searchablePlaceholder={facet.search}
             classNames={{
-              root: "ml-2 text-sm text-slate-600 dark:text-slate-400",
-              searchBox:
-                "mb-2 bg-transparent border-b border-slate-300 dark:border-slate-600 sm:text-base",
-              list: "flex flex-wrap",
-              item: "px-2 mr-1 my-1 py-[0.75] text-xs items-center justify-center rounded-full border border-slate-100 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:border-slate-500 dark:hover:border-slate-500",
-              selectedItem:
-                "font-medium border border-slate-400 bg-slate-400/50 dark:bg-slate-400/50 text-white dark:text-slate-200 hover:text-slate-200 dark:hover:text-slate-200 hover:border-slate-400/90",
-              label: "cursor-pointer text-xs",
-              checkbox:
-                "mr-2 peer h-3 w-3 shrink-0 rounded-sm border border-indigo-300",
-              showMore: "font-extralight text-xs ml-1",
-              count: "font-extralight text-xs ml-1",
+              searchBox: "mb-2",
+              list: "flex flex-col gap-0.5",
+              label:
+                "flex cursor-pointer items-center gap-2 rounded-md px-1.5 py-1 text-sm hover:bg-muted",
+              checkbox: "accent-primary size-4 shrink-0",
+              labelText: "grow truncate",
+              count: "text-muted-foreground text-xs tabular-nums",
+              selectedItem: "font-medium",
+              showMore:
+                "text-primary mt-1 px-1.5 text-sm hover:underline disabled:hidden",
+              noResults: "text-muted-foreground px-1.5 text-sm",
+            }}
+            translations={{
+              showMoreButtonText: ({ isShowingMore }) =>
+                isShowingMore ? "Show fewer" : "Show more",
             }}
           />
-        </div>
+        </fieldset>
       ))}
-    </>
+    </div>
   )
 }
 
+/** Registers the facets with InstantSearch while the real list is hidden. */
 export function VirtualFilters() {
   useRefinementList({ attribute: "type" })
   useRefinementList({ attribute: "_tags" })
@@ -102,4 +89,36 @@ export function VirtualFilters() {
   useRefinementList({ attribute: "producer" })
 
   return null
+}
+
+/** Chips for the filters in use, each removable, plus "Clear all". */
+export function ActiveFilters() {
+  const { items } = useCurrentRefinements()
+  const { refine: clearAll } = useClearRefinements()
+  const refinements = items.flatMap((item) =>
+    item.refinements.map((refinement) => ({ item, refinement }))
+  )
+
+  if (refinements.length === 0) return null
+
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      {refinements.map(({ item, refinement }) => (
+        <Button
+          key={`${item.attribute}:${refinement.label}`}
+          variant="secondary"
+          size="sm"
+          className="rounded-full"
+          onClick={() => item.refine(refinement)}
+          aria-label={`Remove filter ${refinement.label}`}
+        >
+          {refinement.label}
+          <XIcon data-icon="inline-end" />
+        </Button>
+      ))}
+      <Button variant="ghost" size="sm" onClick={() => clearAll()}>
+        Clear all
+      </Button>
+    </div>
+  )
 }

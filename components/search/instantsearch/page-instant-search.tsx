@@ -1,53 +1,80 @@
-import ToastCompare from "@/components/comparison/toast-compare"
-import Hit from "@/components/search/instantsearch/hit"
-import SearchBar from "@/components/search/instantsearch/search-bar"
-import { searchClient } from "@/lib/search-client"
-import {
-  Configure,
-  Hits,
-  InstantSearch,
-  Menu,
-  Pagination,
-} from "react-instantsearch-hooks-web"
+"use client"
 
-const indexName = process.env.NEXT_PUBLIC_ALGOLIA_INDEX_NAME
+import { InfiniteHits } from "@/components/search/instantsearch/infinite-hits"
+import { SearchBox } from "@/components/search/search-box"
+import { indexName, searchClient } from "@/lib/search-client"
+import { cn } from "@/lib/utils"
+import { Configure, InstantSearch, useMenu } from "react-instantsearch"
 
-export default function PageInstantSearch({ attribute, filters }) {
+/** A row of pills to narrow by one attribute, e.g. the regions of a country. */
+function FacetPills({ attribute }: { attribute: string }) {
+  const { items, refine } = useMenu({
+    attribute,
+    limit: 12,
+    sortBy: ["count:desc"],
+  })
+
+  if (items.length < 2) return null
+
   return (
-    <>
-      <InstantSearch searchClient={searchClient} indexName={indexName}>
-        <Configure filters={filters} />
-        <SearchBar />
-        <Menu
-          classNames={{
-            list: "flex flex-wrap mb-3 text-xs space-x-2",
-            item: "px-2 py-1 items-center justify-center rounded-lg border border-slate-100 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-indigo-500 hover:border-indigo-500 dark:hover:text-indigo-500 dark:hover:border-indigo-500",
-            selectedItem:
-              "font-medium border border-indigo-400 bg-indigo-400 dark:bg-indigo-500 text-slate-200 dark:text-slate-200 hover:text-slate-200 dark:hover:text-slate-200 hover:border-indigo-400/90",
-            count: "font-extralight pl-1",
-          }}
-          limit={10}
-          sortBy={["count:desc"]}
-          attribute={attribute}
-        />
-        <Hits
-          classNames={{
-            list: "grid gap-4 md:grid-cols-2 lg:grid-cols-3",
-            item: "flex p-2 rounded-xl bg-slate-100/90 dark:bg-slate-800 overflow-hidden shadow-xl hover:shadow-2xl scale-100 style={{ backdropFilter: 'blur(10px)', }}",
-          }}
-          hitComponent={Hit}
-        />
-        <Pagination
-          classNames={{
-            list: "flex my-1 text-sm",
-            item: "border px-2 mr-2 py-1 items-center justify-center dark:border-slate-900 hover:ring-2 ring-1 ring-slate-300/10 dark:ring-slate-700 transition-all rounded-lg bg-slate-100/50 dark:bg-slate-900/75 text-slate-500 hover:text-slate-700 dark:text-slate-400 hover:bg-slate-200/75 dark:hover:bg-slate-700/75",
-            selectedItem:
-              "font-bold ring-2 bg-slate-100 dark:bg-slate-700/90 text-slate-600 dark:text-slate-400 ring-indigo-500 ring-2",
-          }}
-          padding={1}
-        />
-      </InstantSearch>
-      <ToastCompare />
-    </>
+    <ul className="flex flex-wrap gap-2">
+      {items.map((item) => (
+        <li key={item.value}>
+          <button
+            type="button"
+            aria-pressed={item.isRefined}
+            onClick={() => refine(item.value)}
+            className={cn(
+              "flex items-center gap-2 rounded-full border px-3 py-1 text-sm font-medium transition-colors",
+              item.isRefined
+                ? "border-primary bg-primary text-primary-foreground"
+                : "bg-card hover:border-primary/40"
+            )}
+          >
+            {item.label}
+            <span
+              className={cn(
+                "text-xs font-normal tabular-nums",
+                item.isRefined
+                  ? "text-primary-foreground/80"
+                  : "text-muted-foreground"
+              )}
+            >
+              {item.count}
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+type Props = {
+  /** Algolia filter that scopes the page, e.g. `country:"Italy"`. */
+  filters: string
+  /** Attribute to offer as quick pills above the results. */
+  pillsAttribute?: string
+  placeholder: string
+}
+
+/** Search limited to one country or region. */
+export default function PageInstantSearch({
+  filters,
+  pillsAttribute,
+  placeholder,
+}: Props) {
+  return (
+    <InstantSearch
+      searchClient={searchClient}
+      indexName={indexName}
+      future={{ preserveSharedStateOnUnmount: true }}
+    >
+      <Configure filters={filters} />
+      <div className="container-page flex flex-col gap-4">
+        <SearchBox placeholder={placeholder} />
+        {pillsAttribute && <FacetPills attribute={pillsAttribute} />}
+        <InfiniteHits className="mt-4" />
+      </div>
+    </InstantSearch>
   )
 }
