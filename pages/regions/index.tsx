@@ -1,5 +1,5 @@
 import RegionCard from "@/components/cards/region-card"
-import { client } from "@/lib/supabase-client"
+import { getRegions } from "@/lib/queries"
 
 export default function Regions({ regions }) {
   return (
@@ -12,14 +12,7 @@ export default function Regions({ regions }) {
 }
 
 export const getStaticProps = async () => {
-  const { data: regions } = await client
-    .from("regions")
-    .select("*")
-    .order("count_wines", { ascending: false })
-
   return {
-    props: {
-      regions,
-    },
+    props: { regions: await getRegions() },
   }
 }

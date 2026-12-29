@@ -7,7 +7,7 @@ import {
   OrganolepticSection,
 } from "@/components/comparison/costants"
 import Seo from "@/components/seo"
-import { client } from "@/lib/supabase-client"
+import { getWineBySlug } from "@/lib/queries"
 
 export default function Wine({ wine, relatedProducts }) {
   const router = useRouter()
@@ -189,43 +189,22 @@ export default function Wine({ wine, relatedProducts }) {
   )
 }
 
+// Wine pages are rendered on first visit and then cached, instead of
+// building all ~8,000 of them on every deploy.
 export async function getStaticPaths() {
-  const { data, error } = await client
-    .from("wines")
-    .select("slug")
-    .neq("slug", "")
-
-  const paths = data.map((wine) => ({
-    params: {
-      slug: wine.slug.toString(),
-    },
-  }))
-
-  return {
-    paths,
-    fallback: true,
-  }
+  return { paths: [], fallback: "blocking" }
 }
 
 export async function getStaticProps({ params }) {
-  const { slug } = params
+  const wine = await getWineBySlug(params.slug)
 
-  const { data } = await client
-    .from("wines")
-    .select("*")
-    .filter("slug", "eq", slug)
-    .single()
-
-  const { data: relatedProducts } = await client
-    .from("pairings")
-    .select("*")
-    .filter("pairing_id", "eq", data.pairing_id)
-    .single()
+  if (!wine) return { notFound: true }
 
   return {
     props: {
-      wine: data,
-      relatedProducts: relatedProducts,
+      wine,
+      // Food pairings lived only in the old database.
+      relatedProducts: null,
     },
   }
 }

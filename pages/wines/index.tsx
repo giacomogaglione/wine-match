@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 import { DialogContent, DialogTrigger } from "@/components/ui/dialog"
 import { searchClient } from "@/lib/search-client"
 import { FunnelIcon } from "@heroicons/react/24/outline"
-import { InstantSearch } from "react-instantsearch-hooks-web"
+import { InstantSearch } from "react-instantsearch"
 
 const ToastCompare = dynamic(
   () => import("@/components/comparison/toast-compare")

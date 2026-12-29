@@ -1,5 +1,5 @@
 import CountryCard from "@/components/cards/country-card"
-import { client } from "@/lib/supabase-client"
+import { getCountries } from "@/lib/queries"
 
 export default function Countries({ countries }) {
   return (
@@ -12,14 +12,7 @@ export default function Countries({ countries }) {
 }
 
 export const getStaticProps = async () => {
-  const { data: countries } = await client
-    .from("countries")
-    .select("*")
-    .order("count_wines", { ascending: false })
-
   return {
-    props: {
-      countries,
-    },
+    props: { countries: await getCountries() },
   }
 }

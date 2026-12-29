@@ -1,7 +1,7 @@
 import Image from "next/image"
 import PageInstantSearch from "@/components/search/instantsearch/page-instant-search"
 import Seo from "@/components/seo"
-import { client } from "@/lib/supabase-client"
+import { getCountries, getCountryBySlug } from "@/lib/queries"
 import { FlagIcon } from "@heroicons/react/24/outline"
 
 export default function Countries({ country }) {
@@ -33,31 +33,20 @@ export default function Countries({ country }) {
 }
 
 export const getStaticPaths = async () => {
-  const { data, error } = await client
-    .from("countries")
-    .select("slug")
-    .neq("slug", "")
-    .limit(30)
+  const countries = await getCountries()
 
-  const paths = data.map((country) => {
-    return {
-      params: { slug: country.slug.toString() },
-    }
-  })
-
-  return { paths, fallback: false }
+  return {
+    paths: countries.map((country) => ({ params: { slug: country.slug } })),
+    fallback: false,
+  }
 }
 
 export async function getStaticProps({ params }) {
-  const { slug } = params
-  const { data } = await client
-    .from("countries")
-    .select("name, count_regions, count_wines, flag")
-    .filter("slug", "eq", slug)
+  const country = await getCountryBySlug(params.slug)
+
+  if (!country) return { notFound: true }
 
   return {
-    props: {
-      country: data[0],
-    },
+    props: { country },
   }
 }

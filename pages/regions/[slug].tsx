@@ -1,9 +1,9 @@
 import Hit from "@/components/search/instantsearch/hit"
 import SearchBar from "@/components/search/instantsearch/search-bar"
 import Seo from "@/components/seo"
+import { getRegionBySlug, getRegions } from "@/lib/queries"
 import { searchClient } from "@/lib/search-client"
-import { client } from "@/lib/supabase-client"
-import { Hits, InstantSearch, Pagination } from "react-instantsearch-hooks-web"
+import { Configure, Hits, InstantSearch, Pagination } from "react-instantsearch"
 
 export default function Region({ region }) {
   return (
@@ -13,6 +13,7 @@ export default function Region({ region }) {
         {region.name}
       </div>
       <InstantSearch searchClient={searchClient} indexName="prod_wines">
+        <Configure filters={`region:"${region.name}"`} />
         <SearchBar />
         <Hits
           classNames={{
@@ -36,31 +37,20 @@ export default function Region({ region }) {
 }
 
 export const getStaticPaths = async () => {
-  const { data, error } = await client
-    .from("regions")
-    .select("slug")
-    .neq("slug", "")
-    .limit(120)
+  const regions = await getRegions()
 
-  const paths = data.map((region) => {
-    return {
-      params: { slug: region.slug.toString() },
-    }
-  })
-
-  return { paths, fallback: false }
+  return {
+    paths: regions.map((region) => ({ params: { slug: region.slug } })),
+    fallback: false,
+  }
 }
 
 export async function getStaticProps({ params }) {
-  const { slug } = params
-  const { data } = await client
-    .from("regions")
-    .select("*")
-    .filter("slug", "eq", slug)
+  const region = await getRegionBySlug(params.slug)
+
+  if (!region) return { notFound: true }
 
   return {
-    props: {
-      region: data[0],
-    },
+    props: { region },
   }
 }

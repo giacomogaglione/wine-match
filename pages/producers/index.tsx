@@ -1,5 +1,5 @@
 import ProducerCard from "@/components/cards/producer-card"
-import { client } from "@/lib/supabase-client"
+import { getProducers } from "@/lib/queries"
 
 export default function Wineries({ producers }) {
   return (
@@ -12,14 +12,7 @@ export default function Wineries({ producers }) {
 }
 
 export const getStaticProps = async () => {
-  const { data: producers } = await client
-    .from("producers")
-    .select("*")
-    .limit(9)
-
   return {
-    props: {
-      producers,
-    },
+    props: { producers: await getProducers(9) },
   }
 }

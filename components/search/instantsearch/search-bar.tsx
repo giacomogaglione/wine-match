@@ -1,6 +1,6 @@
 import { useRef, useState, type ChangeEvent } from "react"
 import { MagnifyingGlassIcon } from "@heroicons/react/24/outline"
-import { UseSearchBoxProps, useSearchBox } from "react-instantsearch-hooks-web"
+import { useSearchBox, UseSearchBoxProps } from "react-instantsearch"
 
 const queryHook: UseSearchBoxProps["queryHook"] = (query, search) => {
   search(query)

@@ -3,7 +3,7 @@ import Link from "next/link"
 import BlurImage from "@/components/blur-image"
 import WineCard from "@/components/cards/wine-card"
 import Seo from "@/components/seo"
-import { client } from "@/lib/supabase-client"
+import { getProducerBySlug, getWinesByProducer } from "@/lib/queries"
 
 export default function Producers({ producer, relatedWines }) {
   const items = [
@@ -27,15 +27,14 @@ export default function Producers({ producer, relatedWines }) {
                 src={producer.country_flag}
                 alt={producer.country}
                 fill
-                objectFit="cover"
-                className="rounded-full"
+                className="rounded-full object-cover"
                 sizes="(max-width: 768px) 15vw,
               (max-width: 1200px) 10vw,
               5vw"
               />
             </div>
             <Link
-              href={`/regions/${producer.region}`}
+              href={`/regions/${producer.region_slug}`}
               className="hover:underline hover:decoration-slate-400 dark:hover:decoration-slate-600"
             >
               {producer.region}
@@ -108,45 +107,19 @@ export default function Producers({ producer, relatedWines }) {
   )
 }
 
+// Rendered on first visit and then cached (there are ~1,700 producers).
 export const getStaticPaths = async () => {
-  const { data, error } = await client
-    .from("producers")
-    .select("slug")
-    .neq("slug", "")
-
-  const paths = data.map((producer) => {
-    return {
-      params: {
-        slug: producer.slug.toString(),
-      },
-    }
-  })
-
-  return {
-    paths,
-    fallback: false,
-  }
+  return { paths: [], fallback: "blocking" }
 }
 
 export async function getStaticProps({ params }) {
-  const { slug } = params
+  const producer = await getProducerBySlug(params.slug)
 
-  const { data } = await client
-    .from("producers")
-    .select("*")
-    .eq("slug", slug)
-    .single()
+  if (!producer) return { notFound: true }
 
-  const { data: relatedWines } = await client
-    .from("wines")
-    .select("*")
-    .filter("producer_slug", "eq", slug)
-    .limit(3)
+  const relatedWines = await getWinesByProducer(params.slug, 3)
 
   return {
-    props: {
-      producer: data,
-      relatedWines: relatedWines,
-    },
+    props: { producer, relatedWines },
   }
 }

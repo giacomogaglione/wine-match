@@ -14,8 +14,7 @@ export default function LocationInfo({ wine }: ILocationInfoProps) {
           src={wine.country_flag}
           alt={wine.country}
           fill
-          objectFit="cover"
-          className="rounded-full"
+          className="rounded-full object-cover"
           sizes="(max-width: 768px) 15vw,
         (max-width: 1200px) 10vw,
         5vw"

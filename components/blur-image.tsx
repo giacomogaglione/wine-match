@@ -45,7 +45,7 @@ const BlurImage = ({
               (max-width: 1200px) 15vw,
               15vw"
         className={imageClassNames}
-        onLoadingComplete={() => setLoading(false)}
+        onLoad={() => setLoading(false)}
       />
     </div>
   )

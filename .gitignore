@@ -45,3 +45,7 @@ package-lock.json
 .env.development
 .env
 .vscode/settings.json
+.env*
+
+# Algolia export used by scripts/seed.ts
+/data

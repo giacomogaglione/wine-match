@@ -4,7 +4,7 @@ import LoadingDots from "@/components/loading-dots"
 import Seo from "@/components/seo"
 import { useUser } from "@/utils/use-user"
 
-import { User, createServerSupabaseClient } from "@supabase/auth-helpers-nextjs"
+import { createServerSupabaseClient, User } from "@supabase/auth-helpers-nextjs"
 
 export const getServerSideProps = async (ctx: GetServerSidePropsContext) => {
   // Create authenticated Supabase Client

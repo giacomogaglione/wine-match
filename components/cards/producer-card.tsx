@@ -19,8 +19,7 @@ export default function ProducerCard({ producer }: IProducerCardProps) {
               src={producer.country_flag}
               alt={producer.country}
               fill
-              objectFit="cover"
-              className="rounded-full"
+              className="rounded-full object-cover"
               sizes="(max-width: 768px) 15vw,
               (max-width: 1200px) 10vw,
               5vw"

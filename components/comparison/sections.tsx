@@ -1,5 +1,4 @@
 import { Fragment, useEffect, useState } from "react"
-import { client } from "@/lib/supabase-client"
 
 import Card from "./card"
 import {
@@ -18,18 +17,13 @@ export default function AwardsAndOrganolepticSection({ wine }: Props) {
 
   useEffect(() => {
     const fetchDataIntegration = async () => {
-      const { data, error } = await client
-        .from("wines")
-        .select("*")
-        .eq("id", wine.id)
+      const response = await fetch(`/api/wines/${wine.id}`)
 
-      if (error) {
-        console.error(error)
+      if (!response.ok) {
+        console.error(`Failed to load wine ${wine.id}: ${response.status}`)
         return
       }
-      if (data) {
-        setDataIntegration(data[0])
-      }
+      setDataIntegration(await response.json())
     }
     fetchDataIntegration()
   }, [wine.id])

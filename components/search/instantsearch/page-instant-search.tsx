@@ -8,7 +8,7 @@ import {
   InstantSearch,
   Menu,
   Pagination,
-} from "react-instantsearch-hooks-web"
+} from "react-instantsearch"
 
 const indexName = process.env.NEXT_PUBLIC_ALGOLIA_INDEX_NAME
 

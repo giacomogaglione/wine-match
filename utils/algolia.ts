@@ -1,4 +1,4 @@
-import { Children, ReactNode, isValidElement } from "react"
+import { Children, isValidElement, ReactNode } from "react"
 
 export function cx(
   ...classNames: Array<string | number | boolean | undefined | null>
@@ -19,9 +19,10 @@ export function getFirstChildPropValue(
 
   Children.forEach(children, (element) => {
     if (!isValidElement(element)) return
-    const propName = propNameCb(element.props)
-    if (propName in element.props) {
-      propValue = element.props[propName]
+    const props = element.props as Record<string, any>
+    const propName = propNameCb(props)
+    if (propName in props) {
+      propValue = props[propName]
       return
     }
   })

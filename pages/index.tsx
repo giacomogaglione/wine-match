@@ -1,6 +1,6 @@
 import dynamic from "next/dynamic"
 import Link from "next/link"
-import { client } from "@/lib/supabase-client"
+import { getWineCardsByCountry, getWineCardsByIds } from "@/lib/queries"
 
 const SearchBar = dynamic(() =>
   import("@/components/search/autocomplete/search-bar").then(
@@ -74,26 +74,15 @@ export default function Page({ bestPicks, italyMostPopular }) {
   )
 }
 
-export const getStaticProps = async () => {
-  const { data } = await client
-    .from("wines")
-    .select(
-      `id, name, slug, image, region, region_slug, country, country_slug, country_flag, producer, producer_slug, veronelli_score, wine_enthusiast_score, luca_maroni_score, james_suckling_score, gambero_rosso_score, bibenda_score, wine_spectator_score, robert_parker_score, slowine_score, vitae_ais_score`
-    )
-    .in("id", [188, 7158, 38])
+const BEST_PICK_IDS = [188, 7158, 38]
 
-  const { data: italyMostPopular } = await client
-    .from("wines")
-    .select(
-      `id, name, slug, image, region, region_slug, country, country_slug, country_flag, producer, producer_slug, veronelli_score, wine_enthusiast_score, luca_maroni_score, james_suckling_score, gambero_rosso_score, bibenda_score, wine_spectator_score, robert_parker_score, slowine_score, vitae_ais_score`
-    )
-    .filter("country", "eq", "Italy")
-    .limit(3)
+export const getStaticProps = async () => {
+  const [bestPicks, italyMostPopular] = await Promise.all([
+    getWineCardsByIds(BEST_PICK_IDS),
+    getWineCardsByCountry("Italy", 3),
+  ])
 
   return {
-    props: {
-      bestPicks: data,
-      italyMostPopular: italyMostPopular,
-    },
+    props: { bestPicks, italyMostPopular },
   }
 }

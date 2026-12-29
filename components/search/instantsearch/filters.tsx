@@ -3,7 +3,7 @@ import {
   RefinementList,
   useInstantSearch,
   useRefinementList,
-} from "react-instantsearch-hooks-web"
+} from "react-instantsearch"
 
 const items = [
   {
