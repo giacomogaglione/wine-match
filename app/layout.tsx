@@ -5,33 +5,29 @@ import { SiteFooter } from "@/components/layout/site-footer"
 import { SiteHeader } from "@/components/layout/site-header"
 import { Providers } from "@/components/providers"
 import { Toaster } from "@/components/ui/sonner"
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site"
 
 import "@/styles/globals.css"
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist" })
 const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces" })
 
-const description =
-  "Search, explore and compare more than 8,000 wines by critic scores, grape, region and producer."
-const ogImage =
-  "https://res.cloudinary.com/winecompare/image/upload/v1682636470/og.jpg"
-
 export const metadata: Metadata = {
-  metadataBase: new URL("https://wine-match.vercel.app"),
-  title: { default: "Wine Match", template: "%s - Wine Match" },
-  description,
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: `${SITE_NAME}: search, explore and compare wines`,
+    template: `%s - ${SITE_NAME}`,
+  },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
   alternates: { canonical: "./" },
+  // The share image comes from app/opengraph-image.tsx.
   openGraph: {
     type: "website",
-    siteName: "Wine Match",
-    description,
-    images: [ogImage],
+    siteName: SITE_NAME,
+    locale: "en",
   },
-  twitter: {
-    card: "summary_large_image",
-    site: "@wine-match",
-    images: [ogImage],
-  },
+  twitter: { card: "summary_large_image" },
 }
 
 export default function RootLayout({ children }: { children: ReactNode }) {

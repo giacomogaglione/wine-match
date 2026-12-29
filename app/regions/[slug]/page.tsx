@@ -21,7 +21,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const region = await getRegionBySlug(slug)
 
-  return region ? { title: `Wines from ${region.name}` } : {}
+  if (!region) return {}
+
+  return {
+    title: `Wines from ${region.name}`,
+    description: `Browse ${number.format(region.count_wines)} wines from ${region.name}${region.country ? `, ${region.country}` : ""}, with critic scores.`,
+  }
 }
 
 export default async function RegionPage({ params }: Props) {

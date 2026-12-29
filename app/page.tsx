@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { JsonLd } from "@/components/json-ld"
 import { SectionHeading } from "@/components/section-heading"
 import { Button } from "@/components/ui/button"
 import { CountryFlag } from "@/components/wine/country-flag"
@@ -10,6 +11,7 @@ import {
   getTopRatedWines,
   getWineCardsByIds,
 } from "@/lib/queries"
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site"
 import { cn } from "@/lib/utils"
 import { wineTypeColor } from "@/lib/wine-facts"
 import { ArrowRightIcon, ScaleIcon, SearchIcon } from "lucide-react"
@@ -45,6 +47,23 @@ export default async function HomePage() {
 
   return (
     <>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: SITE_NAME,
+          url: SITE_URL,
+          description: SITE_DESCRIPTION,
+          potentialAction: {
+            "@type": "SearchAction",
+            target: {
+              "@type": "EntryPoint",
+              urlTemplate: `${SITE_URL}/explore?query={search_term_string}`,
+            },
+            "query-input": "required name=search_term_string",
+          },
+        }}
+      />
       <section className="border-b">
         <div className="container-page py-16 text-center sm:py-24">
           <p className="text-sm font-medium tracking-widest text-primary uppercase">

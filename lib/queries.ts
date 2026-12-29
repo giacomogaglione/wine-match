@@ -67,6 +67,14 @@ export async function getStats() {
   }
 }
 
+export function getAllWineSlugs() {
+  return db.select({ slug: wines.slug }).from(wines)
+}
+
+export function getAllProducerSlugs() {
+  return db.select({ slug: producers.slug }).from(producers)
+}
+
 export function getWineCardsByIds(ids: number[]) {
   return db.select(wineCard).from(wines).where(inArray(wines.id, ids))
 }

@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   return {
     title: `Wines from ${country.name}`,
-    openGraph: country.flag ? { images: [country.flag] } : undefined,
+    description: `Browse ${number.format(country.count_wines)} wines from ${country.name} across ${country.count_regions} ${country.count_regions === 1 ? "region" : "regions"}, with critic scores.`,
   }
 }
 

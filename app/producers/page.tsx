@@ -3,7 +3,11 @@ import { PageHeader } from "@/components/page-header"
 import { ProducerCard } from "@/components/wine/producer-card"
 import { getProducers } from "@/lib/queries"
 
-export const metadata: Metadata = { title: "Wine producers" }
+export const metadata: Metadata = {
+  title: "Wine producers",
+  description:
+    "The producers with the most wines in the directory, with their story and bottles.",
+}
 export const dynamic = "force-static"
 
 export default async function ProducersPage() {

@@ -31,7 +31,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   return {
     title: producer.name,
-    description: producer.subtitle ?? undefined,
+    description:
+      producer.subtitle ??
+      `${producer.count_wines} ${producer.count_wines === 1 ? "wine" : "wines"} by ${producer.name}${producer.region ? `, ${producer.region}` : ""}${producer.country ? `, ${producer.country}` : ""}, with critic scores.`,
   }
 }
 

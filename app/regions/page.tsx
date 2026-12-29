@@ -4,7 +4,11 @@ import { PageHeader } from "@/components/page-header"
 import { CountryFlag } from "@/components/wine/country-flag"
 import { getRegions } from "@/lib/queries"
 
-export const metadata: Metadata = { title: "Wine regions" }
+export const metadata: Metadata = {
+  title: "Wine regions",
+  description:
+    "Browse wines by region: Piedmont, Tuscany, Bordeaux, Burgundy and more than 100 others.",
+}
 export const dynamic = "force-static"
 
 const number = new Intl.NumberFormat("en")

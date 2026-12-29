@@ -2,6 +2,7 @@ import { cache } from "react"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
+import { JsonLd } from "@/components/json-ld"
 import { SectionHeading } from "@/components/section-heading"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -18,17 +19,20 @@ import { CompareToggle } from "@/components/wine/compare-toggle"
 import { CountryFlag } from "@/components/wine/country-flag"
 import { FactList } from "@/components/wine/fact-list"
 import { WineCard, WineGrid } from "@/components/wine/wine-card"
+import type { Wine } from "@/db/schema"
 import {
   getPairingFoods,
   getWineBySlug,
   getWinesByProducer,
 } from "@/lib/queries"
-import { cn } from "@/lib/utils"
+import { absoluteUrl } from "@/lib/site"
+import { cn, truncate } from "@/lib/utils"
 import {
   EnjoySection,
   MainSection,
   OrganolepticSection,
   presentFacts,
+  wineRating,
   wineTypeColor,
 } from "@/lib/wine-facts"
 
@@ -44,6 +48,23 @@ export function generateStaticParams() {
 
 const getWine = cache(getWineBySlug)
 
+/** Meta description: the wine's own summary, or one built from its facts. */
+function wineDescription(wine: Wine): string {
+  if (wine.desc_short) return truncate(wine.desc_short, 160)
+
+  const rating = wineRating(wine)
+  const origin = [wine.region, wine.country].filter(Boolean).join(", ")
+  return [
+    `${wine.name}${wine.producer ? ` by ${wine.producer}` : ""}`,
+    [wine.type?.toLowerCase(), "wine", origin && `from ${origin}`]
+      .filter(Boolean)
+      .join(" "),
+    rating && `Critic score ${rating.score}/100`,
+  ]
+    .filter(Boolean)
+    .join(". ")
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const wine = await getWine(decodeURIComponent(slug))
@@ -52,8 +73,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   return {
     title: wine.name,
-    description: wine.desc_short ?? undefined,
-    openGraph: wine.image ? { images: [wine.image] } : undefined,
+    description: wineDescription(wine),
   }
 }
 
@@ -78,8 +98,57 @@ export default async function WinePage({ params }: Props) {
   const tasting = presentFacts(OrganolepticSection, wine)
   const serving = presentFacts(EnjoySection, wine)
 
+  const rating = wineRating(wine)
+  const url = absoluteUrl(`/wines/${encodeURIComponent(wine.slug)}`)
+  const crumbs = [
+    { name: "Wines", path: "/explore" },
+    wine.country && {
+      name: wine.country,
+      path: `/countries/${wine.country_slug}`,
+    },
+    wine.region && { name: wine.region, path: `/regions/${wine.region_slug}` },
+  ].filter((crumb): crumb is { name: string; path: string } => Boolean(crumb))
+
   return (
     <div className="container-page pt-6">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Product",
+          name: wine.name,
+          url,
+          description: wineDescription(wine),
+          category: wine.type ? `${wine.type} wine` : "Wine",
+          ...(wine.image && { image: wine.image }),
+          ...(wine.producer && {
+            brand: { "@type": "Brand", name: wine.producer },
+          }),
+          ...(wine.country && { countryOfOrigin: wine.country }),
+          ...(rating && {
+            aggregateRating: {
+              "@type": "AggregateRating",
+              ratingValue: rating.score,
+              bestRating: 100,
+              worstRating: 0,
+              ratingCount: rating.critics,
+            },
+          }),
+        }}
+      />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [...crumbs, { name: wine.name, path: null }].map(
+            (crumb, index) => ({
+              "@type": "ListItem",
+              position: index + 1,
+              name: crumb.name,
+              item: crumb.path ? absoluteUrl(crumb.path) : url,
+            })
+          ),
+        }}
+      />
       <Breadcrumb>
         <BreadcrumbList>
           <BreadcrumbItem>
