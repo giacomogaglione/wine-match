@@ -2,6 +2,9 @@
   "name": "wine-match",
   "version": "0.1.0",
   "private": false,
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
