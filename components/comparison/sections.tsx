@@ -1,153 +1,102 @@
-"use client"
-
-import { Fragment, useEffect, useState } from "react"
-
-import Card from "./card"
+import type { Wine } from "@/db/schema"
 import {
-  AwardsSection,
   EnjoySection,
   MainSection,
   OrganolepticSection,
-} from "./costants"
+  presentFacts,
+  wineAwards,
+} from "@/lib/wine-facts"
 
-type Props = {
-  wine: any
+import Card from "./card"
+
+type Fact = { label: string; value: string }
+
+function FactList({ facts }: { facts: Fact[] }) {
+  return (
+    <dl className="space-y-2 text-sm">
+      {facts.map((fact) => (
+        <div key={fact.label}>
+          <dt className="font-semibold text-slate-800 dark:text-slate-300">
+            {fact.label}
+          </dt>
+          <dd className="text-xs text-slate-600 dark:text-slate-400">
+            {fact.value}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  )
 }
 
-export default function AwardsAndOrganolepticSection({ wine }: Props) {
-  const [dataIntegration, setDataIntegration] = useState(null)
-
-  useEffect(() => {
-    const fetchDataIntegration = async () => {
-      const response = await fetch(`/api/wines/${wine.id}`)
-
-      if (!response.ok) {
-        console.error(`Failed to load wine ${wine.id}: ${response.status}`)
-        return
-      }
-      setDataIntegration(await response.json())
-    }
-    fetchDataIntegration()
-  }, [wine.id])
-
-  if (!dataIntegration) {
-    return (
-      <>
-        <Card heading="Base Stats">
-          {AwardsSection.map((item) => (
-            <Fragment key={item.label}>
-              <div className="flex items-center justify-between text-sm">
-                <div>{item.label}</div>
-                <div className="shimmer h-3 w-6" />
-              </div>
-              <div className="shimmer mt-1 mb-2 h-2 w-full flex-1" />
-            </Fragment>
-          ))}
-        </Card>
-        <Card heading="Abilities">
-          <div className="shimmer mt-2 h-2 w-2" />
-          <div className="-mt-2.5 pl-4">
-            <div className="shimmer h-3 w-16" />
-            <div className="shimmer mt-2.5 h-3 w-full" />
-            <div className="shimmer mt-2.5 h-3 w-4/5" />
-          </div>
-          <div className="shimmer mt-5 h-2 w-2" />
-          <div className="-mt-2.5 mb-5 pl-4">
-            <div className="shimmer h-3 w-16" />
-            <div className="shimmer mt-2.5 h-3 w-full" />
-            <div className="shimmer mt-2.5 h-3 w-4/5" />
-          </div>
-        </Card>
-      </>
-    )
-  }
+/** The fact cards for one wine. Cards with nothing to show are left out. */
+export default function Sections({ wine }: { wine: Wine }) {
+  const main = presentFacts(MainSection, wine)
+  const organoleptic = presentFacts(OrganolepticSection, wine)
+  const enjoy = presentFacts(EnjoySection, wine)
+  const awards = wineAwards(wine)
 
   return (
     <>
-      <Card heading="Main Facts" className="grow">
-        <div className="relative mt-2 overflow-x-auto">
-          <div className="bg-slate-100/75 dark:bg-slate-800/75 overflow-hidden shadow-xl style={{ backdropFilter: 'blur(10px)', }}">
-            <table className="w-full table-auto text-left text-sm text-slate-500 dark:text-slate-400">
-              <tbody>
-                {MainSection.map((item) => (
-                  <tr
-                    key={item.label}
-                    className="border-b hover:bg-slate-200/25 dark:border-slate-700 dark:hover:bg-slate-700/50"
+      {main.length > 0 && (
+        <Card heading="Main Facts">
+          <table className="w-full table-auto text-left text-sm text-slate-500 dark:text-slate-400">
+            <tbody>
+              {main.map((fact) => (
+                <tr
+                  key={fact.label}
+                  className="border-b last:border-b-0 dark:border-slate-700"
+                >
+                  <th
+                    scope="row"
+                    className="py-1 pr-2 align-top font-medium text-slate-600 dark:text-slate-400"
                   >
-                    <th
-                      scope="row"
-                      className="py-1 px-2 font-medium text-slate-600 dark:text-slate-400"
-                    >
-                      {item.label}
-                    </th>
-                    <td className="py-1">{item.content(dataIntegration)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </Card>
+                    {fact.label}
+                  </th>
+                  <td className="py-1">{fact.value}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Card>
+      )}
 
-      <Card heading="Organoleptic Facts" className="grow">
-        <ul className="list-disc space-y-2 pl-5 text-sm">
-          {OrganolepticSection.map((item) => (
-            <li key={item.label}>
-              <div className="font-semibold text-slate-800 dark:text-slate-300">
-                {item.label}
-              </div>
-              {item?.content && (
-                <p className="text-xs text-slate-600 dark:text-slate-400">
-                  {item.content(dataIntegration)}
-                </p>
-              )}
-            </li>
-          ))}
-        </ul>
-      </Card>
+      {organoleptic.length > 0 && (
+        <Card heading="Organoleptic Facts">
+          <FactList facts={organoleptic} />
+        </Card>
+      )}
 
-      <Card heading="To Enjoy" className="grow">
-        <ul className="list-disc space-y-2 pl-5 text-sm">
-          {EnjoySection.map((item) => (
-            <li key={item.label}>
-              <div className="font-semibold text-slate-800 dark:text-slate-300">
-                {item.label}
-              </div>
-              {item?.content && (
-                <p className="text-xs text-slate-600 dark:text-slate-400">
-                  {item.content(dataIntegration)}
-                </p>
-              )}
-            </li>
-          ))}
-        </ul>
-      </Card>
+      {enjoy.length > 0 && (
+        <Card heading="To Enjoy">
+          <FactList facts={enjoy} />
+        </Card>
+      )}
 
       <Card heading="Awards">
-        {AwardsSection.map((item) => {
-          const baseStat = item.score(wine)
-          const baseScore = item.baseScore
-          return (
-            <Fragment key={item.label}>
+        {awards.length === 0 ? (
+          <p className="text-sm text-slate-600 dark:text-slate-400">
+            No awards recorded.
+          </p>
+        ) : (
+          awards.map((award) => (
+            <div key={award.label} className="mb-2 last:mb-0">
               <div className="flex justify-between text-sm">
-                <div className="text-slate-600 dark:text-slate-400">
-                  {item.name}
-                </div>
-                <div className="font-semibold text-slate-800 dark:text-slate-300">
-                  {baseStat} / {baseScore}
-                </div>
+                <span className="text-slate-600 dark:text-slate-400">
+                  {award.name}
+                </span>
+                <span className="font-semibold text-slate-800 dark:text-slate-300">
+                  {award.score} / {award.max}
+                </span>
               </div>
-              <div className="mt-1 mb-2 h-2 w-full flex-1 overflow-hidden rounded-full bg-slate-300 dark:bg-slate-800">
+              <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-slate-300 dark:bg-slate-800">
                 <div
-                  className="h-full bg-indigo-500 transition-all"
-                  style={{
-                    width: `${(baseStat / baseScore) * 100}%`,
-                  }}
+                  className="h-full bg-indigo-500"
+                  style={{ width: `${(award.score / award.max) * 100}%` }}
                 />
               </div>
-            </Fragment>
-          )
-        })}
+            </div>
+          ))
+        )}
       </Card>
     </>
   )

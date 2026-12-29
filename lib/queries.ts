@@ -40,13 +40,15 @@ export function getWineCardsByCountry(country: string, limit: number) {
     .limit(limit)
 }
 
-export async function getWineBySlug(slug: string) {
-  const [wine] = await db.select().from(wines).where(eq(wines.slug, slug))
-  return wine ?? null
+/** Full wine records, in the order the ids were given. */
+export async function getWinesByIds(ids: number[]) {
+  if (ids.length === 0) return []
+  const rows = await db.select().from(wines).where(inArray(wines.id, ids))
+  return ids.flatMap((id) => rows.find((wine) => wine.id === id) ?? [])
 }
 
-export async function getWineById(id: number) {
-  const [wine] = await db.select().from(wines).where(eq(wines.id, id))
+export async function getWineBySlug(slug: string) {
+  const [wine] = await db.select().from(wines).where(eq(wines.slug, slug))
   return wine ?? null
 }
 

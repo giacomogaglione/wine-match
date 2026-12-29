@@ -1,65 +1,52 @@
-"use client"
-
 import Link from "next/link"
 import BaseWineCard from "@/components/cards/base-wine-card"
-import { useStore } from "@/store/compare-store"
-import { TrashIcon } from "@heroicons/react/24/outline"
+import type { Wine } from "@/db/schema"
+import { cn } from "@/lib/utils"
 
-import Card from "./card"
-import ComparisonCard from "./comparison-card"
+import RemoveButton from "./remove-button"
 import Sections from "./sections"
 
-export default function Comparison() {
-  const compareList = useStore((state) => state.compareList)
-  const removeItem = useStore((state) => state.removeItem)
+const COLUMN_WIDTH: Record<number, string> = {
+  2: "lg:w-1/2",
+  3: "lg:w-1/3",
+  4: "lg:w-1/4",
+}
+
+/** Wines side by side, one column each. Scrolls sideways on narrow screens. */
+export default function Comparison({ wines }: { wines: Wine[] }) {
+  const ids = wines.map((wine) => wine.id)
 
   return (
-    <>
-      <div className="syncscroll sticky top-0 z-[1] -mx-3.5 mt-3 flex overflow-x-hidden pl-2 lg:top-20 lg:pl-3">
-        {compareList.map((wine) => {
-          return (
-            <ComparisonCard key={wine.id}>
-              <h2 className="overflow-hidden text-ellipsis whitespace-nowrap p-3 text-center text-lg font-semibold ">
-                {wine?.name}
-              </h2>
-            </ComparisonCard>
-          )
-        })}
-      </div>
-
-      <div className="syncscroll -mx-3.5 -mt-[3.75rem] overflow-x-auto overscroll-x-none pl-2 pb-5 lg:snap-x lg:snap-mandatory lg:pl-3">
-        <div className="flex">
-          {compareList.map((wine) => (
-            <ComparisonCard key={wine.id} className="relative flex flex-col">
-              <button
-                type="button"
-                onClick={() => removeItem(wine?.id)}
-                className="absolute top-4 right-4 z-[2]"
-              >
-                <TrashIcon className="m-2 h-6 w-6 cursor-pointer text-slate-500 hover:text-red-500" />
-              </button>
-              <section className="relative mb-2.5 pt-16 bg-slate-100/60 dark:bg-slate-800/60 overflow-hidden scale-100 style={{ backdropFilter: 'blur(16px)' 'saturate(180%)',}}">
-                <BaseWineCard wine={wine} />
-              </section>
+    <div className="-mx-4 mt-3 overflow-x-auto overscroll-x-none px-4 pb-5 lg:snap-x lg:snap-mandatory">
+      <div className="flex gap-3">
+        {wines.map((wine) => (
+          <article
+            key={wine.id}
+            aria-label={wine.name}
+            className={cn(
+              "relative flex w-64 flex-none flex-col lg:snap-start",
+              COLUMN_WIDTH[wines.length]
+            )}
+          >
+            <RemoveButton wineId={wine.id} wineName={wine.name} ids={ids} />
+            <h2 className="mb-2 rounded-xl bg-slate-100/60 p-3 pr-12 text-lg font-semibold text-slate-800 shadow-xl dark:bg-slate-800/60 dark:text-slate-300">
+              {wine.name}
+            </h2>
+            <div className="mb-2">
+              <BaseWineCard wine={wine} />
+            </div>
+            <div className="grow">
               <Sections wine={wine} />
-            </ComparisonCard>
-          ))}
-        </div>
-        <div className="flex">
-          {compareList.map((wine) => (
-            <ComparisonCard key={wine.id} className="relative flex flex-col">
-              <Card>
-                <Link
-                  href={`/wines/${wine.slug}`}
-                  className="-m-2 block rounded-md p-2 text-center text-slate-800 decoration-slate-400 hover:bg-slate-50 hover:font-semibold focus:bg-slate-50 focus:font-semibold dark:text-slate-300 dark:hover:bg-slate-700 dark:focus:bg-slate-700"
-                >
-                  Details →
-                </Link>
-              </Card>
-            </ComparisonCard>
-          ))}
-        </div>
+            </div>
+            <Link
+              href={`/wines/${wine.slug}`}
+              className="block rounded-xl bg-slate-100/60 p-3 text-center text-slate-800 shadow-xl hover:bg-slate-50 hover:font-semibold dark:bg-slate-800/60 dark:text-slate-300 dark:hover:bg-slate-700"
+            >
+              Details →
+            </Link>
+          </article>
+        ))}
       </div>
-    </>
+    </div>
   )
 }

@@ -1,4 +1,5 @@
 import type { Country, Producer, Region, Wine } from "@/db/schema"
+import type { ScoreKey } from "@/lib/wine-facts"
 
 export type { Country, Producer, Region, Wine }
 
@@ -27,11 +28,6 @@ export type WineSummary = { id: number } & Partial<
     | "country_slug"
     | "country_flag"
   >
->
-
-export type Pairing = {
-  food_1?: string | null
-  food_2?: string | null
-  food_3?: string | null
-  food_4?: string | null
-}
+> &
+  // Search hits carry scores as numbers or "", database rows as text.
+  Partial<Record<ScoreKey, string | number | null>>

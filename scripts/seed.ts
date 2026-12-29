@@ -10,6 +10,8 @@ import { readFileSync } from "node:fs"
 import { config } from "dotenv"
 import { sql } from "drizzle-orm"
 
+import { AWARDS, parseScore } from "../lib/wine-facts"
+
 config({ path: ".env.local" })
 
 type Hit = Record<string, string | number | null | undefined>
@@ -18,6 +20,13 @@ const text = (value: unknown): string | null => {
   if (value === null || value === undefined) return null
   const s = String(value).trim()
   return s === "" ? null : s
+}
+
+/** A score as text, or null when missing or not valid on its scale. */
+function score(hit: Hit, key: (typeof AWARDS)[number]["key"]): string | null {
+  const max = AWARDS.find((award) => award.key === key)!.max
+  const value = parseScore(hit[key], max)
+  return value === null ? null : String(value)
 }
 
 /** Most frequent non-empty value of `key` among rows. */
@@ -83,16 +92,16 @@ async function main() {
     country: text(hit.country),
     country_slug: text(hit.country_slug),
     country_flag: text(hit.country_flag),
-    veronelli_score: text(hit.veronelli_score),
-    wine_enthusiast_score: text(hit.wine_enthusiast_score),
-    luca_maroni_score: text(hit.luca_maroni_score),
-    james_suckling_score: text(hit.james_suckling_score),
-    gambero_rosso_score: text(hit.gambero_rosso_score),
-    bibenda_score: text(hit.bibenda_score),
-    wine_spectator_score: text(hit.wine_spectator_score),
-    robert_parker_score: text(hit.robert_parker_score),
-    slowine_score: text(hit.slowine_score),
-    vitae_ais_score: text(hit.vitae_ais_score),
+    veronelli_score: score(hit, "veronelli_score"),
+    wine_enthusiast_score: score(hit, "wine_enthusiast_score"),
+    luca_maroni_score: score(hit, "luca_maroni_score"),
+    james_suckling_score: score(hit, "james_suckling_score"),
+    gambero_rosso_score: score(hit, "gambero_rosso_score"),
+    bibenda_score: score(hit, "bibenda_score"),
+    wine_spectator_score: score(hit, "wine_spectator_score"),
+    robert_parker_score: score(hit, "robert_parker_score"),
+    slowine_score: score(hit, "slowine_score"),
+    vitae_ais_score: score(hit, "vitae_ais_score"),
   }))
 
   // Upsert only the columns Algolia knows about, so detail fields filled in
