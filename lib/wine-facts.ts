@@ -13,7 +13,7 @@ export const MainSection: Fact[] = [
   { label: "Category", content: (wine) => wine.type },
   { label: "Grapes", content: (wine) => wine.vine },
   { label: "Classification", content: (wine) => wine.classification },
-  { label: "Alcohol (%)", content: (wine) => wine.alcohol },
+  { label: "Alcohol", content: (wine) => wine.alcohol },
   { label: "Vinification", content: (wine) => wine.vinification },
   { label: "Aging", content: (wine) => wine.aging },
   {
@@ -97,4 +97,28 @@ export function wineAwards(wine: Partial<Record<ScoreKey, unknown>>) {
     const score = parseScore(wine[award.key], award.max)
     return score === null ? [] : [{ ...award, score }]
   })
+}
+
+/**
+ * One headline rating for a wine: the mean of its critic scores, each put on
+ * a 0-100 scale. Null when no critic has scored it.
+ */
+export function wineRating(wine: Partial<Record<ScoreKey, unknown>>) {
+  const awards = wineAwards(wine)
+  if (awards.length === 0) return null
+  const total = awards.reduce((sum, a) => sum + (a.score / a.max) * 100, 0)
+  return { score: Math.round(total / awards.length), critics: awards.length }
+}
+
+const TYPE_COLORS: Record<string, string> = {
+  red: "bg-wine-red",
+  white: "bg-wine-white",
+  rosé: "bg-wine-rose",
+  rose: "bg-wine-rose",
+  dessert: "bg-wine-dessert",
+}
+
+/** Tailwind class for the colour dot of a wine type. */
+export function wineTypeColor(type: string | null | undefined): string {
+  return TYPE_COLORS[type?.toLowerCase() ?? ""] ?? "bg-muted-foreground"
 }

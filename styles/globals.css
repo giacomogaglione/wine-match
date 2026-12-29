@@ -1,33 +1,158 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
 /* Dark mode follows the `dark` class that next-themes sets on <html>. */
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  /* --font-inter is set on <html> by next/font. */
-  --font-sans:
-    var(--font-inter), ui-sans-serif, system-ui, sans-serif,
-    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  /* Font variables are set on <html> by next/font in app/layout.tsx. */
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-fraunces), ui-serif, Georgia, serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Wine-specific colours: bottle tiles, type markers and scores. */
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-tile: var(--tile);
+  --color-gold: var(--gold);
+  --color-wine-red: var(--wine-red);
+  --color-wine-white: var(--wine-white);
+  --color-wine-rose: var(--wine-rose);
+  --color-wine-dessert: var(--wine-dessert);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/*
-  Tailwind 4 changed the default border colour to `currentcolor`. Keep the
-  Tailwind 3 default so borders without an explicit colour look the same.
-*/
+/* Light: warm paper. */
+:root {
+  --radius: 0.75rem;
+
+  --background: oklch(0.985 0.006 85);
+  --foreground: oklch(0.21 0.02 25);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.21 0.02 25);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.21 0.02 25);
+  --primary: oklch(0.37 0.115 15);
+  --primary-foreground: oklch(0.985 0.006 85);
+  --secondary: oklch(0.955 0.01 80);
+  --secondary-foreground: oklch(0.27 0.02 25);
+  --muted: oklch(0.96 0.008 80);
+  --muted-foreground: oklch(0.49 0.02 45);
+  --accent: oklch(0.94 0.018 65);
+  --accent-foreground: oklch(0.27 0.03 25);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.905 0.012 75);
+  --input: oklch(0.905 0.012 75);
+  --ring: oklch(0.6 0.1 15);
+
+  /* Deep burgundy panel, the same in both themes. */
+  --brand: oklch(0.34 0.11 15);
+  --brand-foreground: oklch(0.97 0.01 85);
+
+  --tile: oklch(0.95 0.012 80);
+  --gold: oklch(0.62 0.12 75);
+  --wine-red: oklch(0.42 0.15 20);
+  --wine-white: oklch(0.86 0.11 98);
+  --wine-rose: oklch(0.76 0.11 15);
+  --wine-dessert: oklch(0.7 0.14 65);
+}
+
+/* Dark: the cellar. */
+.dark {
+  --background: oklch(0.165 0.012 20);
+  --foreground: oklch(0.95 0.01 80);
+  --card: oklch(0.205 0.014 20);
+  --card-foreground: oklch(0.95 0.01 80);
+  --popover: oklch(0.205 0.014 20);
+  --popover-foreground: oklch(0.95 0.01 80);
+  --primary: oklch(0.66 0.15 15);
+  --primary-foreground: oklch(0.14 0.02 20);
+  --secondary: oklch(0.255 0.015 20);
+  --secondary-foreground: oklch(0.95 0.01 80);
+  --muted: oklch(0.245 0.012 20);
+  --muted-foreground: oklch(0.71 0.02 60);
+  --accent: oklch(0.275 0.02 20);
+  --accent-foreground: oklch(0.95 0.01 80);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.7 0.14 15 / 60%);
+
+  --tile: oklch(0.235 0.014 20);
+  --gold: oklch(0.8 0.12 85);
+  --wine-red: oklch(0.55 0.17 20);
+  --wine-white: oklch(0.88 0.11 98);
+  --wine-rose: oklch(0.78 0.11 15);
+  --wine-dessert: oklch(0.75 0.14 65);
+}
+
 @layer base {
-  *,
-  ::after,
-  ::before,
-  ::backdrop,
-  ::file-selector-button {
-    border-color: var(--color-gray-200, currentcolor);
+  * {
+    @apply border-border outline-ring/50;
   }
-}
-
-/* Tailwind 4 no longer gives buttons a pointer cursor by default. */
-@layer base {
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;
   }
+  /* Search highlights from Algolia. */
+  mark {
+    @apply bg-transparent font-semibold text-foreground;
+  }
+}
+
+@utility container-page {
+  @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+}
+
+/* Serif display type for headings. */
+@utility font-display {
+  font-family: var(--font-heading);
+  font-optical-sizing: auto;
+  letter-spacing: -0.02em;
+}
+
+/* The small search field inside each facet filter (rendered by InstantSearch). */
+.ais-SearchBox-form {
+  @apply relative;
+}
+.ais-SearchBox-input {
+  @apply h-8 w-full rounded-lg border border-input bg-card px-2.5 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50;
+}
+.ais-SearchBox-input::-webkit-search-cancel-button,
+.ais-SearchBox-submit,
+.ais-SearchBox-reset,
+.ais-SearchBox-loadingIndicator {
+  display: none;
 }

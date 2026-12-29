@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { compareHref } from "@/lib/compare"
 import { useStore } from "@/store/compare-store"
-import { TrashIcon } from "@heroicons/react/24/outline"
+import { XIcon } from "lucide-react"
 
 type Props = {
   wineId: number
@@ -20,19 +20,16 @@ export default function RemoveButton({ wineId, wineName, ids }: Props) {
 
   return (
     <Button
-      variant="ghost"
+      variant="secondary"
       size="icon"
       aria-label={`Remove ${wineName} from comparison`}
-      className="absolute top-2 right-2 z-10"
+      className="absolute top-3 right-3 rounded-full shadow-sm"
       onClick={() => {
         removeItem(wineId)
         router.replace(compareHref(ids.filter((id) => id !== wineId)))
       }}
     >
-      <TrashIcon
-        className="h-5 w-5 text-slate-500 hover:text-red-500"
-        aria-hidden="true"
-      />
+      <XIcon />
     </Button>
   )
 }

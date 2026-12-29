@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import CompareEmpty from "@/components/comparison/compare-empty"
 import CompareFromList from "@/components/comparison/compare-from-list"
 import Comparison from "@/components/comparison/comparison"
+import { PageHeader } from "@/components/page-header"
 import { parseCompareIds } from "@/lib/compare"
 import { getWinesByIds } from "@/lib/queries"
 
@@ -34,5 +35,13 @@ export default async function ComparePage({ searchParams }: Props) {
     )
   }
 
-  return <Comparison wines={wines} />
+  return (
+    <>
+      <PageHeader
+        title="Compare"
+        description={`${wines.length} wines side by side. Copy this page's link to share the comparison.`}
+      />
+      <Comparison wines={wines} />
+    </>
+  )
 }

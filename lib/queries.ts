@@ -1,10 +1,14 @@
 import { db } from "@/db"
 import { countries, pairings, producers, regions, wines } from "@/db/schema"
-import { asc, desc, eq, inArray } from "drizzle-orm"
+import { asc, count, desc, eq, inArray, sql } from "drizzle-orm"
+
+import { AWARDS } from "./wine-facts"
 
 /** Columns a wine card needs; the same fields a search hit carries. */
 const wineCard = {
   id: wines.id,
+  type: wines.type,
+  year: wines.year,
   name: wines.name,
   slug: wines.slug,
   image: wines.image,
@@ -25,6 +29,42 @@ const wineCard = {
   robert_parker_score: wines.robert_parker_score,
   slowine_score: wines.slowine_score,
   vitae_ais_score: wines.vitae_ais_score,
+}
+
+// Mean critic score on a 0-100 scale, and how many critics scored the wine.
+// Mirrors wineRating() in lib/wine-facts.ts.
+const scoreTerms = AWARDS.map(
+  (award) => sql`(${wines[award.key]}::numeric / ${award.max} * 100)`
+)
+const criticCount = sql<number>`num_nonnulls(${sql.join(scoreTerms, sql`, `)})`
+const ratingSum = sql`(${sql.join(
+  scoreTerms.map((term) => sql`coalesce(${term}, 0)`),
+  sql` + `
+)})`
+
+/** The best-rated wines among those scored by at least `minCritics`. */
+export function getTopRatedWines(limit: number, minCritics = 5) {
+  return db
+    .select(wineCard)
+    .from(wines)
+    .where(sql`${criticCount} >= ${minCritics}`)
+    .orderBy(sql`${ratingSum} / ${criticCount} desc`, asc(wines.id))
+    .limit(limit)
+}
+
+export async function getStats() {
+  const [[w], [p], [r], [c]] = await Promise.all([
+    db.select({ value: count() }).from(wines),
+    db.select({ value: count() }).from(producers),
+    db.select({ value: count() }).from(regions),
+    db.select({ value: count() }).from(countries),
+  ])
+  return {
+    wines: w.value,
+    producers: p.value,
+    regions: r.value,
+    countries: c.value,
+  }
 }
 
 export function getWineCardsByIds(ids: number[]) {
@@ -71,7 +111,7 @@ export async function getPairingFoods(pairingId: number | null) {
 
 export function getWinesByProducer(producerSlug: string, limit: number) {
   return db
-    .select()
+    .select(wineCard)
     .from(wines)
     .where(eq(wines.producer_slug, producerSlug))
     .orderBy(asc(wines.id))
@@ -94,11 +134,12 @@ export async function getProducerBySlug(slug: string) {
   return producer ?? null
 }
 
-export function getRegions() {
-  return db
+export function getRegions(limit?: number) {
+  const query = db
     .select()
     .from(regions)
     .orderBy(desc(regions.count_wines), asc(regions.name))
+  return limit ? query.limit(limit) : query
 }
 
 export async function getRegionBySlug(slug: string) {

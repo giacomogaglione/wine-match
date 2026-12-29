@@ -1,10 +1,12 @@
 import { cache } from "react"
 import type { Metadata } from "next"
+import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import BlurImage from "@/components/blur-image"
-import CountryFlag from "@/components/cards/country-flag"
-import WineCard from "@/components/cards/wine-card"
+import { SectionHeading } from "@/components/section-heading"
+import { CountryFlag } from "@/components/wine/country-flag"
+import { FactList } from "@/components/wine/fact-list"
+import { WineCard, WineGrid } from "@/components/wine/wine-card"
 import { getProducerBySlug, getWinesByProducer } from "@/lib/queries"
 
 type Props = { params: Promise<{ slug: string }> }
@@ -18,11 +20,19 @@ export function generateStaticParams() {
 
 const getProducer = cache(getProducerBySlug)
 
+// Enough for almost every producer; the rest are reachable through search.
+const WINE_LIMIT = 24
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const producer = await getProducer(decodeURIComponent(slug))
 
-  return producer ? { title: producer.name } : {}
+  if (!producer) return {}
+
+  return {
+    title: producer.name,
+    description: producer.subtitle ?? undefined,
+  }
 }
 
 export default async function ProducerPage({ params }: Props) {
@@ -31,97 +41,115 @@ export default async function ProducerPage({ params }: Props) {
 
   if (!producer) notFound()
 
-  const relatedWines = await getWinesByProducer(producer.slug, 3)
+  const wines = await getWinesByProducer(producer.slug, WINE_LIMIT)
 
-  const items = [
-    { label: "Foundation year", content: producer?.foundation_year },
-    { label: "Hectares of vineyards", content: producer?.hectares },
-    { label: "Grapes own", content: producer?.grapes_own },
-    { label: "Yearly production", content: producer?.production_yearly },
-    { label: "Enologist", content: producer?.enologist },
-    { label: "Address", content: producer?.address },
-  ].filter((item) => item.content)
+  const facts = [
+    { label: "Founded", value: producer.foundation_year },
+    {
+      label: "Vineyards",
+      value: producer.hectares && `${producer.hectares} ha`,
+    },
+    { label: "Own grapes", value: producer.grapes_own },
+    { label: "Yearly production", value: producer.production_yearly },
+    { label: "Main wines", value: producer.main_wines },
+    { label: "Enologist", value: producer.enologist },
+    { label: "Address", value: producer.address },
+  ].flatMap((fact) =>
+    fact.value ? [{ label: fact.label, value: fact.value }] : []
+  )
 
   return (
-    <>
-      <div className="mt-3 flex w-full items-center py-2">
-        <div className="text-2xl font-bold text-slate-800 dark:text-slate-300">
-          {producer.name}
-          <div className="my-1 flex items-center text-sm font-normal text-slate-600 dark:text-slate-400">
-            <CountryFlag
-              src={producer.country_flag}
-              country={producer.country}
+    <div className="container-page pt-10">
+      <header className="flex flex-col gap-6 sm:flex-row sm:items-center">
+        {/* Producer logos are drawn for a light background. */}
+        <div className="relative size-28 shrink-0 overflow-hidden rounded-2xl border bg-white">
+          {producer.image && (
+            <Image
+              src={producer.image}
+              alt={`${producer.name} logo`}
+              fill
+              priority
+              sizes="112px"
+              className="object-contain p-3"
             />
-            <Link
-              href={`/regions/${producer.region_slug}`}
-              className="hover:underline hover:decoration-slate-400 dark:hover:decoration-slate-600"
-            >
-              {producer.region}
-            </Link>
-            {",  "}
-            <Link
-              href={`/countries/${producer.country_slug}`}
-              className="hover:underline hover:decoration-slate-400 dark:hover:decoration-slate-600"
-            >
-              {producer.country}
-            </Link>
-          </div>
+          )}
         </div>
-        <BlurImage
-          imgSrc={producer.image}
-          imgAlt={producer.name}
-          height="4rem"
-        />
-      </div>
-      <div className="flex flex-wrap overflow-hidden p-2">
-        <div className="relative w-full overflow-hidden text-sm lg:w-2/3">
-          <p className="mb-1 font-semibold">{producer.subtitle}</p>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
-            {producer.desc}
+        <div>
+          <p className="text-sm font-medium tracking-widest text-primary uppercase">
+            Producer
           </p>
+          <h1 className="mt-1 font-display text-4xl font-semibold sm:text-5xl">
+            {producer.name}
+          </h1>
+          <div className="mt-2 flex items-center gap-1.5 text-sm text-muted-foreground">
+            <CountryFlag src={producer.country_flag} />
+            {producer.region && (
+              <Link
+                href={`/regions/${producer.region_slug}`}
+                className="hover:text-foreground"
+              >
+                {producer.region}
+              </Link>
+            )}
+            {producer.region && producer.country && (
+              <span aria-hidden="true">·</span>
+            )}
+            {producer.country && (
+              <Link
+                href={`/countries/${producer.country_slug}`}
+                className="hover:text-foreground"
+              >
+                {producer.country}
+              </Link>
+            )}
+          </div>
         </div>
+      </header>
 
-        <div className="w-full pt-1 pb-2 text-sm font-medium text-slate-900 lg:w-1/3 lg:px-4 dark:text-slate-300">
-          <div className="relative overflow-x-auto shadow-md sm:rounded-lg">
-            <div className="overflow-hidden bg-slate-100/75 shadow-xl dark:bg-slate-800/75">
-              <table className="w-full table-auto text-left text-sm text-slate-500 dark:text-slate-400">
-                <caption className="mt-4 text-xl font-semibold text-slate-800 dark:text-slate-300">
-                  Producer facts
-                </caption>
-                <tbody>
-                  {items.map((item) => (
-                    <tr
-                      key={item.label}
-                      className="border-b hover:bg-slate-200/25 dark:border-slate-700 dark:hover:bg-slate-700/50"
-                    >
-                      <th
-                        scope="row"
-                        className="px-2 py-1 font-medium text-slate-600 dark:text-slate-400"
-                      >
-                        {item.label}
-                      </th>
-                      <td className="py-1">{item.content}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+      {(producer.desc || facts.length > 0) && (
+        <div className="mt-10 grid gap-10 lg:grid-cols-12">
+          {producer.desc && (
+            <div className="lg:col-span-7">
+              {producer.subtitle && (
+                <p className="mb-3 font-display text-xl font-medium">
+                  {producer.subtitle}
+                </p>
+              )}
+              <p className="leading-relaxed text-muted-foreground">
+                {producer.desc}
+              </p>
             </div>
-          </div>
+          )}
+          {facts.length > 0 && (
+            <aside className="lg:col-span-5">
+              <h2 className="mb-3 font-display text-2xl font-medium">
+                At a glance
+              </h2>
+              <FactList facts={facts} />
+            </aside>
+          )}
         </div>
-      </div>
-      <div className="mb-2 text-xl font-semibold text-slate-800 dark:text-slate-300">
-        Others from {producer?.name}
-      </div>
-      <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-3">
-        {relatedWines.map((wine) => (
-          <div
-            className="flex scale-100 overflow-hidden rounded-xl bg-slate-100/60 p-2 shadow-xl dark:bg-slate-800/60"
-            key={wine.id}
-          >
-            <WineCard wine={wine} compareToggle={false} />
-          </div>
-        ))}
-      </div>
-    </>
+      )}
+
+      {wines.length > 0 && (
+        <section className="mt-16">
+          <SectionHeading
+            title={`Wines by ${producer.name}`}
+            description={
+              producer.count_wines > wines.length
+                ? `Showing ${wines.length} of ${producer.count_wines}.`
+                : undefined
+            }
+            href={`/explore?producers=${encodeURIComponent(producer.name)}`}
+            linkLabel="Open in search"
+          />
+          <WineGrid>
+            {wines.map((wine) => (
+              <WineCard key={wine.id} wine={wine} />
+            ))}
+          </WineGrid>
+        </section>
+      )}
+    </div>
   )
 }

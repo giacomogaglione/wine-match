@@ -1,85 +1,84 @@
 "use client"
 
 import { useState } from "react"
-import dynamic from "next/dynamic"
-import Hit from "@/components/search/instantsearch/hit"
+import {
+  ActiveFilters,
+  Filters,
+  VirtualFilters,
+} from "@/components/search/instantsearch/filters"
 import { InfiniteHits } from "@/components/search/instantsearch/infinite-hits"
-import SearchBar from "@/components/search/instantsearch/search-bar"
 import getRouting from "@/components/search/routing"
+import { SearchBox } from "@/components/search/search-box"
 import { Button } from "@/components/ui/button"
-import { DialogContent, DialogTrigger } from "@/components/ui/dialog"
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet"
 import { indexName, searchClient } from "@/lib/search-client"
-import { FunnelIcon } from "@heroicons/react/24/outline"
-import { CurrentRefinements, InstantSearch } from "react-instantsearch"
+import { SlidersHorizontalIcon } from "lucide-react"
+import { InstantSearch, useStats } from "react-instantsearch"
 
-const ToastCompare = dynamic(
-  () => import("@/components/comparison/toast-compare")
-)
+const number = new Intl.NumberFormat("en")
 
-const Dialog = dynamic(() =>
-  import("@/components/ui/dialog").then((mod) => mod.Dialog)
-)
-
-const Filters = dynamic(() =>
-  import("@/components/search/instantsearch/filters").then((mod) => mod.Filters)
-)
-
-const VirtualFilters = dynamic(() =>
-  import("@/components/search/instantsearch/filters").then(
-    (mod) => mod.VirtualFilters
+function ResultCount() {
+  const { nbHits } = useStats()
+  return (
+    <p className="text-sm text-muted-foreground" aria-live="polite">
+      {number.format(nbHits)} {nbHits === 1 ? "wine" : "wines"}
+    </p>
   )
-)
+}
 
+/** The full search page: search field, facet filters and results. */
 export function ExploreSearch() {
   const [routing] = useState(() => getRouting(indexName))
 
   return (
-    <>
-      <InstantSearch
-        searchClient={searchClient}
-        indexName={indexName}
-        routing={routing}
-      >
-        <SearchBar />
-        <div className="mx-auto">
-          <div className="dark-text-slate-400 fixed inset-0 top-36 right-auto left-[max(0px,calc(50%-39rem))] z-20 hidden w-76 overflow-auto rounded-lg px-2 pb-10 text-slate-600 lg:block">
-            <CurrentRefinements
-              classNames={{
-                root: "ml-2 text-sm text-slate-600 dark:text-slate-400",
-                list: "flex flex-wrap",
-                item: "px-2 mr-1 my-1 py-[0.75] text-xs items-center justify-center rounded-full border border-slate-100 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:border-slate-500 dark:hover:border-slate-500",
-                label: "cursor-pointer text-xs",
-              }}
-            />
-            <VirtualFilters />
+    <InstantSearch
+      searchClient={searchClient}
+      indexName={indexName}
+      routing={routing}
+      future={{ preserveSharedStateOnUnmount: true }}
+    >
+      {/* Keeps the facets registered while the sidebar or sheet is hidden. */}
+      <VirtualFilters />
+      <div className="container-page grid gap-8 lg:grid-cols-[16rem_1fr]">
+        <aside className="hidden lg:block">
+          <div className="sticky top-24 max-h-[calc(100svh-7rem)] overflow-y-auto pr-2 pb-8">
             <Filters />
           </div>
-          <div className="lg:hidden">
-            <Dialog>
-              <DialogTrigger asChild>
-                <Button
-                  variant="default"
-                  size="lg"
-                  className="fixed inset-x-0 bottom-4 z-50 mx-auto max-w-max"
-                  aria-label="Filters icon"
-                >
-                  Filters
-                  <FunnelIcon className="ml-2 h-5 w-5" aria-hidden="true" />
-                </Button>
-              </DialogTrigger>
+        </aside>
 
-              <DialogContent className="w-[90%]">
-                <VirtualFilters />
-                <Filters />
-              </DialogContent>
-            </Dialog>
+        <div className="flex min-w-0 flex-col gap-4">
+          <div className="flex gap-2">
+            <div className="grow">
+              <SearchBox placeholder="Search by wine, producer, grape or region" />
+            </div>
+            <Sheet>
+              <SheetTrigger asChild>
+                <Button variant="outline" size="lg" className="h-11 lg:hidden">
+                  <SlidersHorizontalIcon data-icon="inline-start" />
+                  Filters
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="left" className="overflow-y-auto">
+                <SheetHeader>
+                  <SheetTitle>Filters</SheetTitle>
+                </SheetHeader>
+                <div className="px-4 pb-8">
+                  <Filters />
+                </div>
+              </SheetContent>
+            </Sheet>
           </div>
-          <div className="inset-0 top-44 pt-3 lg:pl-76">
-            <InfiniteHits hitComponent={Hit} />
-          </div>
+          <ResultCount />
+          <ActiveFilters />
+          <InfiniteHits className="mt-2" />
         </div>
-      </InstantSearch>
-      <ToastCompare />
-    </>
+      </div>
+    </InstantSearch>
   )
 }

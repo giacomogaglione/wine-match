@@ -3,13 +3,6 @@ import type { ScoreKey } from "@/lib/wine-facts"
 
 export type { Country, Producer, Region, Wine }
 
-export interface UserDetails {
-  id: string
-  username: string
-  full_name?: string
-  avatar_url?: string
-}
-
 /**
  * The fields a wine card needs. Database rows, Algolia search hits and the
  * items in the compare list all satisfy it.
@@ -19,6 +12,8 @@ export type WineSummary = { id: number } & Partial<
     Wine,
     | "slug"
     | "name"
+    | "type"
+    | "year"
     | "image"
     | "producer"
     | "producer_slug"

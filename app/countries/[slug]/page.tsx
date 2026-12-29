@@ -1,14 +1,15 @@
 import type { Metadata } from "next"
-import Image from "next/image"
 import { notFound } from "next/navigation"
+import { PageHeader } from "@/components/page-header"
 import PageInstantSearch from "@/components/search/instantsearch/page-instant-search"
 import { getCountries, getCountryBySlug } from "@/lib/queries"
-import { FlagIcon } from "@heroicons/react/24/outline"
 
 type Props = { params: Promise<{ slug: string }> }
 
 export const dynamic = "force-static"
 export const dynamicParams = false
+
+const number = new Intl.NumberFormat("en")
 
 export async function generateStaticParams() {
   const countries = await getCountries()
@@ -22,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!country) return {}
 
   return {
-    title: country.name,
+    title: `Wines from ${country.name}`,
     openGraph: country.flag ? { images: [country.flag] } : undefined,
   }
 }
@@ -35,27 +36,15 @@ export default async function CountryPage({ params }: Props) {
 
   return (
     <>
-      <div className="my-3 flex items-center py-2">
-        {country.flag && (
-          <Image
-            width={120}
-            height={72}
-            src={country.flag}
-            alt={country.name}
-            className="mx-3 rounded-md opacity-70"
-          />
-        )}
-        <div className="w-full text-2xl font-bold text-slate-800 dark:text-slate-300">
-          {country.name}
-          <div className="text-medium my-1 flex items-center font-medium text-slate-600 dark:text-slate-400">
-            <FlagIcon className="mr-1 h-5 w-5" />
-            {country.count_regions} regions and {country.count_wines} wines
-          </div>
-        </div>
-      </div>
+      <PageHeader
+        eyebrow="Country"
+        title={country.name}
+        description={`${number.format(country.count_wines)} wines from ${country.count_regions} ${country.count_regions === 1 ? "region" : "regions"}.`}
+      />
       <PageInstantSearch
-        attribute="region"
-        filters={`country: "${country.name}"`}
+        filters={`country:"${country.name}"`}
+        pillsAttribute="region"
+        placeholder={`Search wines from ${country.name}`}
       />
     </>
   )

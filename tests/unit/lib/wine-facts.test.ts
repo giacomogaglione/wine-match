@@ -3,6 +3,7 @@ import {
   parseScore,
   presentFacts,
   wineAwards,
+  wineRating,
 } from "@/lib/wine-facts"
 import { describe, expect, it } from "vitest"
 
@@ -50,5 +51,18 @@ describe("presentFacts", () => {
     expect(presentFacts(MainSection, { year: "2018", alcohol: null })).toEqual([
       { label: "Year", value: "2018" },
     ])
+  })
+})
+
+describe("wineRating", () => {
+  it("averages scores on a common 0-100 scale", () => {
+    // 90/100 and 4/5 (80) average to 85.
+    expect(
+      wineRating({ james_suckling_score: "90", bibenda_score: "4" })
+    ).toEqual({ score: 85, critics: 2 })
+  })
+
+  it("is null without any valid score", () => {
+    expect(wineRating({ veronelli_score: "2019" })).toBeNull()
   })
 })

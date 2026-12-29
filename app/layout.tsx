@@ -1,21 +1,18 @@
 import type { ReactNode } from "react"
 import type { Metadata } from "next"
-import { Inter } from "next/font/google"
-import Footer from "@/components/footer"
-import Navbar from "@/components/navbar"
+import { Fraunces, Geist } from "next/font/google"
+import { SiteFooter } from "@/components/layout/site-footer"
+import { SiteHeader } from "@/components/layout/site-header"
 import { Providers } from "@/components/providers"
+import { Toaster } from "@/components/ui/sonner"
 
 import "@/styles/globals.css"
-import "@/styles/index.css"
 
-const fontSans = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-})
+const geist = Geist({ subsets: ["latin"], variable: "--font-geist" })
+const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces" })
 
 const description =
-  "The most extensive source of wines, spumanti and champagnes."
+  "Search, explore and compare more than 8,000 wines by critic scores, grape, region and producer."
 const ogImage =
   "https://res.cloudinary.com/winecompare/image/upload/v1682636470/og.jpg"
 
@@ -39,16 +36,19 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={fontSans.variable} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${geist.variable} ${fraunces.variable}`}
+      suppressHydrationWarning
+    >
       <body>
         <Providers>
-          <div className="gradient-bg flex min-h-screen flex-col">
-            <Navbar />
-            <main className="mx-auto w-full max-w-7xl grow px-4">
-              {children}
-              <Footer />
-            </main>
+          <div className="flex min-h-svh flex-col">
+            <SiteHeader />
+            <main className="flex-1">{children}</main>
+            <SiteFooter />
           </div>
+          <Toaster position="bottom-right" />
         </Providers>
       </body>
     </html>

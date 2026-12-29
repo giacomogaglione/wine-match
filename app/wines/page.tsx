@@ -1,8 +1,6 @@
-import type { Metadata } from "next"
-import { ExploreSearch } from "@/components/search/explore-search"
+import { redirect } from "next/navigation"
 
-export const metadata: Metadata = { title: "Wines" }
-
+// /wines used to be a second copy of the search page.
 export default function WinesPage() {
-  return <ExploreSearch />
+  redirect("/explore")
 }

@@ -1,12 +1,16 @@
 import type { Metadata } from "next"
+import Link from "next/link"
 import { notFound } from "next/navigation"
-import { RegionSearch } from "@/components/search/region-search"
+import { PageHeader } from "@/components/page-header"
+import PageInstantSearch from "@/components/search/instantsearch/page-instant-search"
 import { getRegionBySlug, getRegions } from "@/lib/queries"
 
 type Props = { params: Promise<{ slug: string }> }
 
 export const dynamic = "force-static"
 export const dynamicParams = false
+
+const number = new Intl.NumberFormat("en")
 
 export async function generateStaticParams() {
   const regions = await getRegions()
@@ -17,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const region = await getRegionBySlug(slug)
 
-  return region ? { title: region.name } : {}
+  return region ? { title: `Wines from ${region.name}` } : {}
 }
 
 export default async function RegionPage({ params }: Props) {
@@ -26,5 +30,35 @@ export default async function RegionPage({ params }: Props) {
 
   if (!region) notFound()
 
-  return <RegionSearch region={{ name: region.name }} />
+  return (
+    <>
+      <PageHeader
+        eyebrow="Region"
+        title={region.name}
+        description={
+          <>
+            {number.format(region.count_wines)} wines
+            {region.country && (
+              <>
+                {" "}
+                from{" "}
+                <Link
+                  href={`/countries/${region.country_slug}`}
+                  className="text-primary hover:underline"
+                >
+                  {region.country}
+                </Link>
+              </>
+            )}
+            .
+          </>
+        }
+      />
+      <PageInstantSearch
+        filters={`region:"${region.name}"`}
+        pillsAttribute="type"
+        placeholder={`Search wines from ${region.name}`}
+      />
+    </>
+  )
 }
