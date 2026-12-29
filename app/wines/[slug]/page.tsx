@@ -3,7 +3,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import BlurImage from "@/components/blur-image"
-import { getWineBySlug } from "@/lib/queries"
+import { getPairingFoods, getWineBySlug } from "@/lib/queries"
 import {
   EnjoySection,
   MainSection,
@@ -81,8 +81,7 @@ export default async function WinePage({ params }: Props) {
   const mainFacts = presentFacts(MainSection, wine)
   const enjoyFacts = presentFacts(EnjoySection, wine)
   const organolepticFacts = presentFacts(OrganolepticSection, wine)
-  // Food pairings lived only in the old database; none are stored yet.
-  const pairings: string[] = []
+  const pairings = await getPairingFoods(wine.pairing_id)
 
   return (
     <>

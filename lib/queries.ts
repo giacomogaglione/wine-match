@@ -1,5 +1,5 @@
 import { db } from "@/db"
-import { countries, producers, regions, wines } from "@/db/schema"
+import { countries, pairings, producers, regions, wines } from "@/db/schema"
 import { asc, desc, eq, inArray } from "drizzle-orm"
 
 /** Columns a wine card needs; the same fields a search hit carries. */
@@ -50,6 +50,23 @@ export async function getWinesByIds(ids: number[]) {
 export async function getWineBySlug(slug: string) {
   const [wine] = await db.select().from(wines).where(eq(wines.slug, slug))
   return wine ?? null
+}
+
+/** The foods of a pairing, without empty slots. */
+export async function getPairingFoods(pairingId: number | null) {
+  if (pairingId === null) return []
+  const [pairing] = await db
+    .select()
+    .from(pairings)
+    .where(eq(pairings.id, pairingId))
+  if (!pairing) return []
+  return [
+    pairing.food_1,
+    pairing.food_2,
+    pairing.food_3,
+    pairing.food_4,
+    pairing.food_5,
+  ].filter((food): food is string => Boolean(food))
 }
 
 export function getWinesByProducer(producerSlug: string, limit: number) {

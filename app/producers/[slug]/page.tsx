@@ -40,7 +40,7 @@ export default async function ProducerPage({ params }: Props) {
     { label: "Yearly production", content: producer?.production_yearly },
     { label: "Enologist", content: producer?.enologist },
     { label: "Address", content: producer?.address },
-  ]
+  ].filter((item) => item.content)
 
   return (
     <>

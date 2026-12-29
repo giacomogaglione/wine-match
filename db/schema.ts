@@ -37,8 +37,8 @@ export const wines = pgTable(
     slowine_score: text(),
     vitae_ais_score: text(),
 
-    // Detail fields shown on the wine and compare pages. They were only in the
-    // old Supabase database, so they are empty until the data is restored.
+    // Detail fields shown on the wine and compare pages. Recovered from the
+    // 2023 static build of the site (see scripts/seed.ts).
     desc_short: text(),
     desc_long: text(),
     colour: text(),
@@ -51,7 +51,9 @@ export const wines = pgTable(
     aging: text(),
     vinification: text(),
     vineyards: text(),
+    production_philosophy: text(),
     note: text(),
+    pairing_id: integer(),
   },
   (t) => [
     index("wines_producer_slug_idx").on(t.producer_slug),
@@ -72,15 +74,26 @@ export const producers = pgTable("producers", {
   country_flag: text(),
   count_wines: integer().notNull().default(0),
 
-  // Only in the old Supabase database; empty until restored.
+  // Recovered from the 2023 static build of the site (see scripts/seed.ts).
   subtitle: text(),
   desc: text(),
+  main_wines: text(),
   foundation_year: text(),
   hectares: text(),
   grapes_own: text(),
   production_yearly: text(),
   enologist: text(),
   address: text(),
+})
+
+/** Foods that go well with a wine; many wines share one pairing. */
+export const pairings = pgTable("pairings", {
+  id: integer().primaryKey(),
+  food_1: text(),
+  food_2: text(),
+  food_3: text(),
+  food_4: text(),
+  food_5: text(),
 })
 
 export const regions = pgTable("regions", {
@@ -104,5 +117,6 @@ export const countries = pgTable("countries", {
 
 export type Wine = typeof wines.$inferSelect
 export type Producer = typeof producers.$inferSelect
+export type Pairing = typeof pairings.$inferSelect
 export type Region = typeof regions.$inferSelect
 export type Country = typeof countries.$inferSelect

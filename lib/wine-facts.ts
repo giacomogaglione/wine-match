@@ -16,6 +16,11 @@ export const MainSection: Fact[] = [
   { label: "Alcohol (%)", content: (wine) => wine.alcohol },
   { label: "Vinification", content: (wine) => wine.vinification },
   { label: "Aging", content: (wine) => wine.aging },
+  {
+    label: "Production philosophy",
+    content: (wine) => wine.production_philosophy,
+  },
+  { label: "Vineyards", content: (wine) => wine.vineyards },
   { label: "Note", content: (wine) => wine.note },
 ]
 
