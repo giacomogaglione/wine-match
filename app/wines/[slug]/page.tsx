@@ -23,6 +23,7 @@ import type { Wine } from "@/db/schema"
 import {
   getOtherVintages,
   getPairingFoods,
+  getSimilarWines,
   getWineBySlug,
   getWinesByProducer,
 } from "@/lib/queries"
@@ -84,11 +85,15 @@ export default async function WinePage({ params }: Props) {
 
   if (!wine) notFound()
 
-  const [vintages, pairings, producerWines] = await Promise.all([
+  const rating = wineRating(wine)
+  const [vintages, pairings, producerWines, similar] = await Promise.all([
     getOtherVintages(wine),
     getPairingFoods(wine.pairing_id),
     getWinesByProducer(wine.producer_slug ?? "", 5),
+    getSimilarWines(wine, rating?.score ?? null),
   ])
+  // Grapes, strength and size at a glance; the full list is further down.
+  const keyFacts = [wine.vine, wine.alcohol, wine.bottle_size].filter(Boolean)
   const moreFromProducer = producerWines
     .filter((other) => other.id !== wine.id)
     .slice(0, 4)
@@ -100,7 +105,6 @@ export default async function WinePage({ params }: Props) {
   const tasting = presentFacts(OrganolepticSection, wine)
   const serving = presentFacts(EnjoySection, wine)
 
-  const rating = wineRating(wine)
   const url = absoluteUrl(`/wines/${encodeURIComponent(wine.slug)}`)
   const crumbs = [
     { name: "Wines", path: "/explore" },
@@ -237,6 +241,23 @@ export default async function WinePage({ params }: Props) {
                 </span>
               )}
             </div>
+            {keyFacts.length > 0 && (
+              <ul className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm">
+                {keyFacts.map((fact, index) => (
+                  <li key={fact} className="flex items-center gap-2.5">
+                    {index > 0 && (
+                      <span
+                        className="text-muted-foreground/50"
+                        aria-hidden="true"
+                      >
+                        ·
+                      </span>
+                    )}
+                    {fact}
+                  </li>
+                ))}
+              </ul>
+            )}
             {wine.desc_short && (
               <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
                 {wine.desc_short}
@@ -383,6 +404,20 @@ export default async function WinePage({ params }: Props) {
           />
           <WineGrid>
             {moreFromProducer.map((other) => (
+              <WineCard key={other.id} wine={other} />
+            ))}
+          </WineGrid>
+        </section>
+      )}
+
+      {similar.length > 0 && (
+        <section className="mt-20">
+          <SectionHeading
+            title="Similar wines"
+            description={`Other ${wine.classification ?? wine.region} ${wine.type?.toLowerCase()} wines with a similar rating.`}
+          />
+          <WineGrid>
+            {similar.map((other) => (
               <WineCard key={other.id} wine={other} />
             ))}
           </WineGrid>
