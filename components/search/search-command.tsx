@@ -13,7 +13,9 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command"
+import { bottleTile } from "@/components/wine/bottle-image"
 import { indexName, searchClient } from "@/lib/search-client"
+import { cn } from "@/lib/utils"
 import { ArrowRightIcon, SearchIcon } from "lucide-react"
 
 type Result = {
@@ -143,7 +145,12 @@ export function SearchCommand() {
                     value={wine.objectID}
                     onSelect={() => go(`/wines/${wine.slug}`)}
                   >
-                    <div className="relative size-10 shrink-0 overflow-hidden rounded-md bg-tile">
+                    <div
+                      className={cn(
+                        "relative size-10 shrink-0 overflow-hidden rounded-md",
+                        bottleTile(wine.image)
+                      )}
+                    >
                       {wine.image && (
                         <Image
                           src={wine.image}

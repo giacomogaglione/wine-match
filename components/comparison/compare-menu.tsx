@@ -12,7 +12,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { bottleTile } from "@/components/wine/bottle-image"
 import { compareHref, MAX_COMPARE } from "@/lib/compare"
+import { cn } from "@/lib/utils"
 import { useCompareList, useStore } from "@/store/compare-store"
 import { ScaleIcon, XIcon } from "lucide-react"
 
@@ -61,7 +63,12 @@ export function CompareMenu() {
                   onSelect={(event) => event.preventDefault()}
                   className="gap-3"
                 >
-                  <span className="relative size-10 shrink-0 overflow-hidden rounded-md bg-tile">
+                  <span
+                    className={cn(
+                      "relative size-10 shrink-0 overflow-hidden rounded-md",
+                      bottleTile(wine.image)
+                    )}
+                  >
                     {wine.image && (
                       <Image
                         src={wine.image}
