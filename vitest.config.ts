@@ -5,5 +5,6 @@ export default defineConfig({
   resolve: {
     alias: { "@": fileURLToPath(new URL(".", import.meta.url)) },
   },
-  test: { include: ["tests/**/*.test.ts"] },
+  // data/ is a separate private repository; its tests run when it is present.
+  test: { include: ["tests/**/*.test.ts", "data/**/*.test.ts"] },
 })
