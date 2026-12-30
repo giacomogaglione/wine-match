@@ -1,4 +1,4 @@
-import { toRecord } from "@/scripts/algolia-sync"
+import { rankScore, toRecord } from "@/scripts/algolia-sync"
 import { describe, expect, it } from "vitest"
 
 describe("toRecord", () => {
@@ -20,11 +20,43 @@ describe("toRecord", () => {
     // A year in a score field is not a score.
     expect(record.bibenda_score).toBe("")
     expect(record.producer).toBe("")
+    // The average of the valid scores, on a 0-100 scale.
+    expect(record.rating).toBe(92)
   })
 
   it("leaves grapes and year empty when missing", () => {
     const record = toRecord({ id: 1, grapes: null, year: null })
     expect(record._tags).toEqual([])
     expect(record.year).toBe("")
+    expect(record).not.toHaveProperty("rating")
+    expect(record).not.toHaveProperty("rank")
+    // Without a year the wine sorts last by vintage, in either direction.
+    expect(record.sort_newest).toBe(0)
+    expect(record.sort_oldest).toBe(9999)
+  })
+
+  it("carries the year as the vintage sort keys", () => {
+    const record = toRecord({ id: 1, year: "2016" })
+    expect(record.sort_newest).toBe(2016)
+    expect(record.sort_oldest).toBe(2016)
+  })
+})
+
+describe("rankScore", () => {
+  it("ranks several high scores above a single perfect award", () => {
+    const oneAward = rankScore({ gambero_rosso_score: "3" })
+    const fiveCritics = rankScore({
+      veronelli_score: "97",
+      wine_enthusiast_score: "97",
+      james_suckling_score: "97",
+      wine_spectator_score: "97",
+      robert_parker_score: "97",
+    })
+    expect(oneAward).toBe(90)
+    expect(fiveCritics).toBe(93.6)
+  })
+
+  it("is null when no critic scored the wine", () => {
+    expect(rankScore({})).toBeNull()
   })
 })

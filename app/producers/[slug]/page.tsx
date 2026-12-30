@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
+import { ExpandableText } from "@/components/expandable-text"
 import { SectionHeading } from "@/components/section-heading"
 import { CountryFlag } from "@/components/wine/country-flag"
 import { FactList } from "@/components/wine/fact-list"
@@ -117,9 +118,10 @@ export default async function ProducerPage({ params }: Props) {
                   {producer.subtitle}
                 </p>
               )}
-              <p className="leading-relaxed text-muted-foreground">
-                {producer.desc}
-              </p>
+              <ExpandableText
+                text={producer.desc}
+                className="leading-relaxed text-muted-foreground"
+              />
             </div>
           )}
           {facts.length > 0 && (

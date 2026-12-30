@@ -1,6 +1,6 @@
 import { db } from "@/db"
 import { countries, pairings, producers, regions, wines } from "@/db/schema"
-import { asc, count, desc, eq, inArray, sql } from "drizzle-orm"
+import { and, asc, count, desc, eq, inArray, ne, sql } from "drizzle-orm"
 
 import { AWARDS } from "./wine-facts"
 
@@ -123,6 +123,32 @@ export function getWinesByProducer(producerSlug: string, limit: number) {
     .from(wines)
     .where(eq(wines.producer_slug, producerSlug))
     .orderBy(asc(wines.id))
+    .limit(limit)
+}
+
+/**
+ * Other vintages of a wine: same producer and the same name once the year is
+ * taken out, newest first. Covers the usual "Solaia Antinori 2016" naming.
+ */
+export function getOtherVintages(
+  wine: { id: number; name: string; producer_slug: string | null },
+  limit = 12
+) {
+  if (!wine.producer_slug) return Promise.resolve([])
+  const withoutYear = (name: unknown) =>
+    sql`lower(btrim(regexp_replace(${name}, '\\s*\\m(19|20)\\d{2}\\M', '', 'g')))`
+  return db
+    .select(wineCard)
+    .from(wines)
+    .where(
+      and(
+        eq(wines.producer_slug, wine.producer_slug),
+        ne(wines.id, wine.id),
+        sql`${wines.year} ~ '^(19|20)[0-9]{2}$'`,
+        sql`${withoutYear(wines.name)} = ${withoutYear(sql`${wine.name}::text`)}`
+      )
+    )
+    .orderBy(desc(wines.year), asc(wines.id))
     .limit(limit)
 }
 

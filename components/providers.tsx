@@ -7,7 +7,9 @@ import { ThemeProvider } from "next-themes"
 
 export function Providers({ children }: { children: ReactNode }) {
   return (
-    <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+    // Light unless the visitor picks dark with the header toggle: the bottle
+    // photos are made for a white background.
+    <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
       <TooltipProvider delayDuration={200}>{children}</TooltipProvider>
       <Analytics />
     </ThemeProvider>

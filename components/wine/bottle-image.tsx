@@ -11,6 +11,13 @@ type Props = {
   className?: string
 }
 
+/**
+ * Tile colour for a bottle photo. JPG photos have a white background of their
+ * own, so they keep a white tile in dark mode too; PNGs are transparent.
+ */
+export const bottleTile = (src?: string | null) =>
+  cn("bg-tile", src && /\.jpe?g$/i.test(src) && "dark:bg-white")
+
 /** A bottle photo on a soft tile. Fills its parent; give the parent a size. */
 export function BottleImage({
   src,
@@ -21,7 +28,11 @@ export function BottleImage({
 }: Props) {
   return (
     <div
-      className={cn("relative overflow-hidden rounded-xl bg-tile", className)}
+      className={cn(
+        "relative overflow-hidden rounded-xl",
+        bottleTile(src),
+        className
+      )}
     >
       {src ? (
         <Image
