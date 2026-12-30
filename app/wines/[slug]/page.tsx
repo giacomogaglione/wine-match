@@ -21,6 +21,7 @@ import { FactList } from "@/components/wine/fact-list"
 import { WineCard, WineGrid } from "@/components/wine/wine-card"
 import type { Wine } from "@/db/schema"
 import {
+  getOtherVintages,
   getPairingFoods,
   getWineBySlug,
   getWinesByProducer,
@@ -83,7 +84,8 @@ export default async function WinePage({ params }: Props) {
 
   if (!wine) notFound()
 
-  const [pairings, producerWines] = await Promise.all([
+  const [vintages, pairings, producerWines] = await Promise.all([
+    getOtherVintages(wine),
     getPairingFoods(wine.pairing_id),
     getWinesByProducer(wine.producer_slug ?? "", 5),
   ])
@@ -252,6 +254,48 @@ export default async function WinePage({ params }: Props) {
             </h2>
             <Awards wine={wine} />
           </section>
+
+          {vintages.length > 0 && (
+            <section aria-labelledby="vintages">
+              <h2
+                id="vintages"
+                className="mb-3 font-display text-2xl font-medium"
+              >
+                Other vintages
+              </h2>
+              <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5 xl:grid-cols-6">
+                {vintages.map((vintage) => {
+                  const score = wineRating(vintage)?.score
+                  return (
+                    <li key={vintage.id}>
+                      <Link
+                        href={`/wines/${vintage.slug}`}
+                        prefetch={false}
+                        className="flex flex-col items-center gap-1 rounded-xl border bg-card px-4 py-3 transition-colors hover:border-primary/40"
+                      >
+                        <span className="font-display text-xl leading-none font-medium">
+                          {vintage.year}
+                        </span>
+                        <span className="flex items-center gap-1 text-sm leading-none text-muted-foreground">
+                          {score ? (
+                            <>
+                              <span className="text-gold" aria-hidden="true">
+                                ★
+                              </span>
+                              {score}
+                              <span className="sr-only"> out of 100</span>
+                            </>
+                          ) : (
+                            "Not rated"
+                          )}
+                        </span>
+                      </Link>
+                    </li>
+                  )
+                })}
+              </ul>
+            </section>
+          )}
 
           {facts.length > 0 && (
             <section aria-labelledby="facts">
