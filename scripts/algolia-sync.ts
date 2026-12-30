@@ -13,19 +13,49 @@
  *
  * Records use the wine id as objectID, so re-running updates in place. Grapes
  * are stored as a list: a blend is then found under each of its grapes.
+ *
+ * The sort orders of the explore page (lib/search-sorts.ts) are replicas of
+ * the index: copies Algolia keeps in step with it, each sorted its own way.
+ * The script declares them and sets their order; it never writes records to
+ * them directly.
  */
 import { config } from "dotenv"
 
-import { AWARDS, parseScore, type ScoreKey } from "../lib/wine-facts"
+import { SORTS } from "../lib/search-sorts"
+import {
+  AWARDS,
+  parseScore,
+  wineAwards,
+  wineRating,
+  type ScoreKey,
+} from "../lib/wine-facts"
 
 config({ path: ".env.local" })
 
 const write = process.argv.includes("--write")
 
+/**
+ * Rating used to order results: the average pulled towards a typical score
+ * when few critics rated the wine, so one perfect award does not outrank
+ * several very high scores. Null when no critic scored it.
+ */
+export function rankScore(wine: Record<string, unknown>): number | null {
+  const TYPICAL = 85
+  const WEIGHT = 2
+  const scores = wineAwards(wine).map((a) => (a.score / a.max) * 100)
+  if (scores.length === 0) return null
+  const total = scores.reduce((sum, score) => sum + score, 0)
+  const weighted = (total + TYPICAL * WEIGHT) / (scores.length + WEIGHT)
+  return Math.round(weighted * 10) / 10
+}
+
 /** Record shape: the same fields the search UI already reads from a hit. */
 export function toRecord(wine: Record<string, unknown>) {
   const text = (key: string) => (wine[key] as string | null) ?? ""
   const year = Number(wine.year)
+  const rating = wineRating(wine)
+  const rank = rankScore(wine)
+  const hasYear = Boolean(wine.year) && Number.isInteger(year)
   return {
     objectID: String(wine.id),
     id: wine.id as number,
@@ -53,6 +83,13 @@ export function toRecord(wine: Record<string, unknown>) {
         parseScore(wine[award.key], award.max) ?? "",
       ])
     ) as Record<ScoreKey, number | "">),
+    // The average shown on the cards, for the "Critic rating" filter. Left
+    // out when no critic scored the wine.
+    ...(rating && { rating: rating.score }),
+    ...(rank !== null && { rank }),
+    // Sort keys for the vintage orders; wines without a year come last in both.
+    sort_newest: hasYear ? year : 0,
+    sort_oldest: hasYear ? year : 9999,
   }
 }
 
@@ -68,18 +105,34 @@ const SETTINGS = {
     "unordered(classification)",
     "unordered(vine)",
   ],
-  // The five filters of the explore page; `searchable` powers their search boxes.
+  // The checkbox filters of the explore page; `searchable` powers their search boxes.
   attributesForFaceting: [
     "type",
     "searchable(country)",
     "searchable(region)",
     "searchable(_tags)",
     "searchable(producer)",
+    "searchable(classification)",
+    "year",
   ],
-  customRanking: ["desc(robert_parker_score)"],
+  // Best rated first, by the weighted rating; the plain average shown on the
+  // cards breaks ties. Wines no critic scored come last.
+  customRanking: ["desc(rank)", "desc(rating)"],
   maxValuesPerFacet: 1000,
   maxFacetHits: 6,
 }
+
+/** Algolia's default ranking criteria, in order. */
+const DEFAULT_RANKING = [
+  "typo",
+  "geo",
+  "words",
+  "filters",
+  "proximity",
+  "attribute",
+  "exact",
+  "custom",
+]
 
 async function main() {
   const { db } = await import("../db")
@@ -116,7 +169,8 @@ async function main() {
   }
 
   const { default: algoliasearch } = await import("algoliasearch")
-  const index = algoliasearch(appId, adminKey).initIndex(indexName)
+  const client = algoliasearch(appId, adminKey)
+  const index = client.initIndex(indexName)
 
   // An index filled by hand has ids this script does not know: saving into it
   // would add every wine a second time.
@@ -129,9 +183,28 @@ async function main() {
     )
   }
 
-  await index.setSettings(SETTINGS).wait()
+  const replicas = SORTS.filter((sort) => sort.sortBy !== null)
+  await index
+    .setSettings(
+      {
+        ...SETTINGS,
+        replicas: replicas.map((sort) => indexName + sort.suffix),
+      },
+      { forwardToReplicas: true }
+    )
+    .wait()
+  // A replica sorts by its own attribute first, then by the usual criteria.
+  for (const sort of replicas) {
+    await client
+      .initIndex(indexName + sort.suffix)
+      .setSettings({ ranking: [sort.sortBy, ...DEFAULT_RANKING] })
+      .wait()
+  }
   await index.saveObjects(records).wait()
-  console.log(`Saved ${records.length} records to ${indexName}`)
+  console.log(
+    `Saved ${records.length} records to ${indexName} ` +
+      `(+ ${replicas.length} sorted copies: ${replicas.map((sort) => sort.key).join(", ")})`
+  )
 }
 
 if (process.argv[1]?.endsWith("algolia-sync.ts")) {
