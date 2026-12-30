@@ -1,5 +1,12 @@
 import { db } from "@/db"
-import { countries, pairings, producers, regions, wines } from "@/db/schema"
+import {
+  countries,
+  pairings,
+  producers,
+  regions,
+  wines,
+  type Wine,
+} from "@/db/schema"
 import { and, asc, count, desc, eq, inArray, ne, sql } from "drizzle-orm"
 
 import { AWARDS } from "./wine-facts"
@@ -41,6 +48,9 @@ const ratingSum = sql`(${sql.join(
   scoreTerms.map((term) => sql`coalesce(${term}, 0)`),
   sql` + `
 )})`
+
+/** Mean critic score of a wine, 0-100; null when no critic scored it. */
+const meanRating = sql<number>`(${ratingSum} / nullif(${criticCount}, 0))`
 
 /** The best-rated wines among those scored by at least `minCritics`. */
 export function getTopRatedWines(limit: number, minCritics = 5) {
@@ -117,13 +127,77 @@ export async function getPairingFoods(pairingId: number | null) {
   ].filter((food): food is string => Boolean(food))
 }
 
+/** A producer's wines, best rated first; unrated wines follow. */
 export function getWinesByProducer(producerSlug: string, limit: number) {
   return db
     .select(wineCard)
     .from(wines)
     .where(eq(wines.producer_slug, producerSlug))
-    .orderBy(asc(wines.id))
+    .orderBy(sql`${meanRating} desc nulls last`, asc(wines.id))
     .limit(limit)
+}
+
+/** The average rating of a producer's rated wines, and how many those are. */
+export async function getProducerRating(producerSlug: string) {
+  const [row] = await db
+    .select({
+      rating: sql<string | null>`round(avg(${meanRating}))`,
+      rated: sql<number>`count(${meanRating})::int`,
+    })
+    .from(wines)
+    .where(eq(wines.producer_slug, producerSlug))
+  return row?.rating ? { score: Number(row.rating), wines: row.rated } : null
+}
+
+/**
+ * Wines to show next to one: same type and denomination (or region, for a
+ * wine without one) from other producers, closest in rating first, at most
+ * one per producer.
+ */
+export async function getSimilarWines(
+  wine: Pick<
+    Wine,
+    "id" | "type" | "classification" | "region_slug" | "producer_slug"
+  >,
+  rating: number | null,
+  limit = 4
+) {
+  const place = wine.classification
+    ? eq(wines.classification, wine.classification)
+    : wine.region_slug
+      ? eq(wines.region_slug, wine.region_slug)
+      : null
+  if (!place || !wine.type) return []
+
+  const candidates = await db
+    .select(wineCard)
+    .from(wines)
+    .where(
+      and(
+        place,
+        eq(wines.type, wine.type),
+        ne(wines.id, wine.id),
+        ne(wines.producer_slug, wine.producer_slug ?? ""),
+        sql`${criticCount} > 0`
+      )
+    )
+    .orderBy(
+      rating === null
+        ? sql`${meanRating} desc`
+        : sql`abs(${meanRating} - ${rating})`,
+      sql`${criticCount} desc`,
+      asc(wines.id)
+    )
+    .limit(limit * 6)
+
+  const producersSeen = new Set<string | null>()
+  return candidates
+    .filter((candidate) => {
+      if (producersSeen.has(candidate.producer_slug)) return false
+      producersSeen.add(candidate.producer_slug)
+      return true
+    })
+    .slice(0, limit)
 }
 
 /**

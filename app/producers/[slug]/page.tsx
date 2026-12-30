@@ -8,7 +8,11 @@ import { SectionHeading } from "@/components/section-heading"
 import { CountryFlag } from "@/components/wine/country-flag"
 import { FactList } from "@/components/wine/fact-list"
 import { WineCard, WineGrid } from "@/components/wine/wine-card"
-import { getProducerBySlug, getWinesByProducer } from "@/lib/queries"
+import {
+  getProducerBySlug,
+  getProducerRating,
+  getWinesByProducer,
+} from "@/lib/queries"
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -44,7 +48,10 @@ export default async function ProducerPage({ params }: Props) {
 
   if (!producer) notFound()
 
-  const wines = await getWinesByProducer(producer.slug, WINE_LIMIT)
+  const [wines, rating] = await Promise.all([
+    getWinesByProducer(producer.slug, WINE_LIMIT),
+    getProducerRating(producer.slug),
+  ])
 
   const facts = [
     { label: "Founded", value: producer.foundation_year },
@@ -106,6 +113,27 @@ export default async function ProducerPage({ params }: Props) {
               </Link>
             )}
           </div>
+          <p className="mt-2 flex flex-wrap items-center gap-x-2.5 text-sm">
+            <span>
+              {producer.count_wines}{" "}
+              {producer.count_wines === 1 ? "wine" : "wines"}
+            </span>
+            {rating && (
+              <>
+                <span className="text-muted-foreground/50" aria-hidden="true">
+                  ·
+                </span>
+                <span
+                  title={`Average of ${rating.wines} rated ${rating.wines === 1 ? "wine" : "wines"}`}
+                >
+                  <span className="text-gold" aria-hidden="true">
+                    ★
+                  </span>{" "}
+                  {rating.score} average rating
+                </span>
+              </>
+            )}
+          </p>
         </div>
       </header>
 
@@ -141,7 +169,7 @@ export default async function ProducerPage({ params }: Props) {
             title={`Wines by ${producer.name}`}
             description={
               producer.count_wines > wines.length
-                ? `Showing ${wines.length} of ${producer.count_wines}.`
+                ? `Showing the ${wines.length} best rated of ${producer.count_wines}.`
                 : undefined
             }
             href={`/explore?producers=${encodeURIComponent(producer.name)}`}
