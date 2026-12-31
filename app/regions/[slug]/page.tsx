@@ -3,8 +3,9 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { PageHeader } from "@/components/page-header"
 import PageInstantSearch from "@/components/search/instantsearch/page-instant-search"
+import { VintageStrip } from "@/components/wine/vintage-rating"
 import { getRegionBySlug, getRegions } from "@/lib/queries"
-import { hasVintageChart } from "@/lib/vintage-charts"
+import { getVintageCharts } from "@/lib/vintage-charts"
 import { ArrowRightIcon } from "lucide-react"
 
 type Props = { params: Promise<{ slug: string }> }
@@ -37,6 +38,8 @@ export default async function RegionPage({ params }: Props) {
 
   if (!region) notFound()
 
+  const charts = getVintageCharts(region.slug)
+
   return (
     <>
       <PageHeader
@@ -61,13 +64,21 @@ export default async function RegionPage({ params }: Props) {
           </>
         }
       >
-        {hasVintageChart(region.slug) && (
+        {charts.length > 0 && (
           <Link
             href={`/regions/${region.slug}/vintages`}
-            className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+            className="group mt-6 flex w-fit max-w-full flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl border bg-card px-5 py-4 transition-colors hover:border-primary/40"
           >
-            Consult the vintage chart for this region
-            <ArrowRightIcon className="size-4" aria-hidden="true" />
+            <span>
+              <span className="flex items-center gap-1 font-medium text-primary group-hover:underline">
+                Consult the vintage chart for this region
+                <ArrowRightIcon className="size-4" aria-hidden="true" />
+              </span>
+              <span className="mt-0.5 block text-sm text-muted-foreground">
+                {charts.map((chart) => chart.title).join(" · ")}
+              </span>
+            </span>
+            <VintageStrip chart={charts[0]} />
           </Link>
         )}
       </PageHeader>

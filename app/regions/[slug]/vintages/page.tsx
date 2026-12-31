@@ -2,8 +2,8 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { PageHeader } from "@/components/page-header"
+import { VintageDots } from "@/components/wine/vintage-rating"
 import { getRegionBySlug, getRegionVintageCounts } from "@/lib/queries"
-import { cn } from "@/lib/utils"
 import {
   countWines,
   DRINK_AS_OF,
@@ -12,7 +12,6 @@ import {
   RATING_LABELS,
   VINTAGE_CHARTS,
   vintageWinesHref,
-  type VintageRating,
 } from "@/lib/vintage-charts"
 import { ArrowLeftIcon } from "lucide-react"
 
@@ -40,36 +39,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${region.name} vintage chart`,
     description: `How each vintage turned out in ${region.name}, from ${Math.min(...years)} to ${Math.max(...years)}: ${charts.map((chart) => chart.title).join(", ")}.`,
   }
-}
-
-/** Five dots, as many filled as the rating. */
-function RatingDots({ rating }: { rating: VintageRating | null }) {
-  if (rating === null) {
-    return <span className="text-sm text-muted-foreground">Too early</span>
-  }
-
-  return (
-    <span className="flex items-center gap-2">
-      <span
-        role="img"
-        aria-label={`${rating} out of 5`}
-        className="flex shrink-0 gap-1"
-      >
-        {RATINGS.toReversed().map((step) => (
-          <span
-            key={step}
-            className={cn(
-              "size-2.5 rounded-full",
-              step <= rating ? "bg-primary" : "bg-border"
-            )}
-          />
-        ))}
-      </span>
-      <span className="hidden text-sm text-muted-foreground lg:inline">
-        {RATING_LABELS[rating]}
-      </span>
-    </span>
-  )
 }
 
 export default async function RegionVintagesPage({ params }: Props) {
@@ -168,7 +137,10 @@ export default async function RegionVintagesPage({ params }: Props) {
                         {vintage.year}
                       </th>
                       <td className="py-3 pr-4 whitespace-nowrap">
-                        <RatingDots rating={vintage.rating} />
+                        <VintageDots
+                          rating={vintage.rating}
+                          labelClassName="hidden lg:inline"
+                        />
                       </td>
                       <td className="w-full py-3 pr-4 text-sm sm:text-base">
                         {vintage.note}
