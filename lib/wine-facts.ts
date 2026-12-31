@@ -116,6 +116,8 @@ const TYPE_COLORS: Record<string, string> = {
   rosé: "bg-wine-rose",
   rose: "bg-wine-rose",
   dessert: "bg-wine-dessert",
+  sparkling: "bg-wine-sparkling",
+  fortified: "bg-wine-fortified",
 }
 
 /** Tailwind class for the colour dot of a wine type. */

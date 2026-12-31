@@ -29,6 +29,11 @@ export const NAV: NavItem[] = [
         links: [
           { href: "/explore?types=Red", label: "Red wines" },
           { href: "/explore?types=White", label: "White wines" },
+          { href: "/explore?types=Sparkling", label: "Sparkling wines" },
+          {
+            href: `/explore?types=${encodeURIComponent("Rosé")}`,
+            label: "Rosé wines",
+          },
           { href: "/explore?types=Dessert", label: "Dessert wines" },
         ],
       },
