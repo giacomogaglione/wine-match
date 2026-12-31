@@ -36,6 +36,13 @@
       "when": 1798682947559,
       "tag": "0004_tiny_leech",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798726611221,
+      "tag": "0005_wine_profile",
+      "breakpoints": true
     }
   ]
 }

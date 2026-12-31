@@ -22,6 +22,7 @@ import { CountryFlag } from "@/components/wine/country-flag"
 import { FactList } from "@/components/wine/fact-list"
 import { VintageDots } from "@/components/wine/vintage-rating"
 import { WineCard, WineGrid } from "@/components/wine/wine-card"
+import { WineProfile } from "@/components/wine/wine-profile"
 import type { Wine } from "@/db/schema"
 import {
   getOtherVintages,
@@ -374,6 +375,8 @@ export default async function WinePage({ params }: Props) {
               <FactList facts={facts} />
             </section>
           )}
+
+          <WineProfile profile={wine.profile} />
 
           {tasting.length > 0 && (
             <section aria-labelledby="tasting">
