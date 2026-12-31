@@ -20,6 +20,8 @@
     "db:studio": "drizzle-kit studio",
     "db:seed": "tsx scripts/seed.ts",
     "algolia:sync": "tsx scripts/algolia-sync.ts",
+    "tags:todo": "tsx scripts/tag-wines.ts todo",
+    "tags:load": "tsx scripts/tag-wines.ts load",
     "test": "vitest run",
     "test:watch": "vitest"
   },

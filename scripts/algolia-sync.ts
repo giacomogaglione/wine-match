@@ -29,6 +29,7 @@ import {
   wineRating,
   type ScoreKey,
 } from "../lib/wine-facts"
+import { foodGroups } from "../lib/wine-tags"
 
 config({ path: ".env.local" })
 
@@ -49,8 +50,15 @@ export function rankScore(wine: Record<string, unknown>): number | null {
   return Math.round(weighted * 10) / 10
 }
 
-/** Record shape: the same fields the search UI already reads from a hit. */
-export function toRecord(wine: Record<string, unknown>) {
+/**
+ * Record shape: the same fields the search UI already reads from a hit.
+ * `foods` are the foods of the wine's pairing; the record carries the groups
+ * they fall under rather than the foods themselves.
+ */
+export function toRecord(
+  wine: Record<string, unknown>,
+  foods: readonly (string | null)[] = []
+) {
   const text = (key: string) => (wine[key] as string | null) ?? ""
   const year = Number(wine.year)
   const rating = wineRating(wine)
@@ -77,6 +85,12 @@ export function toRecord(wine: Record<string, unknown>) {
     country: text("country"),
     country_slug: text("country_slug"),
     country_flag: text("country_flag"),
+    // Taste tags, for the "Find your wine" quiz and its explore filters. An
+    // untagged wine has none, so it simply never matches those filters.
+    ...(wine.body ? { body: text("body") } : {}),
+    ...(wine.sweetness ? { sweetness: text("sweetness") } : {}),
+    aromas: (wine.aromas as string[] | null | undefined) ?? [],
+    food_groups: foodGroups(foods),
     ...(Object.fromEntries(
       AWARDS.map((award) => [
         award.key,
@@ -114,6 +128,10 @@ const SETTINGS = {
     "searchable(producer)",
     "searchable(classification)",
     "year",
+    "body",
+    "sweetness",
+    "aromas",
+    "food_groups",
   ],
   // Best rated first, by the weighted rating; the plain average shown on the
   // cards breaks ties. Wines no critic scored come last.
@@ -136,17 +154,33 @@ const DEFAULT_RANKING = [
 
 async function main() {
   const { db } = await import("../db")
-  const { wines } = await import("../db/schema")
+  const { pairings, wines } = await import("../db/schema")
 
   const rows = await db.select().from(wines)
-  const records = rows.map(toRecord)
+  const foods = new Map(
+    (await db.select().from(pairings)).map((pairing) => [
+      pairing.id,
+      [
+        pairing.food_1,
+        pairing.food_2,
+        pairing.food_3,
+        pairing.food_4,
+        pairing.food_5,
+      ],
+    ])
+  )
+  const records = rows.map((wine) =>
+    toRecord(wine, foods.get(wine.pairing_id ?? -1))
+  )
+  const tagged = records.filter((record) => record.body).length
   const largest = Math.max(
     ...records.map((record) => Buffer.byteLength(JSON.stringify(record)))
   )
   const grapes = new Set(records.flatMap((record) => record._tags))
   console.log(
     `${records.length} wines in the database -> ${records.length} records, ` +
-      `${grapes.size} distinct grapes, largest record ${largest} bytes`
+      `${grapes.size} distinct grapes, ${tagged} with taste tags, ` +
+      `largest record ${largest} bytes`
   )
 
   const appId = process.env.ALGOLIA_APP_ID

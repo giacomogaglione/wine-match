@@ -35,6 +35,25 @@ describe("toRecord", () => {
     expect(record.sort_oldest).toBe(9999)
   })
 
+  it("carries the taste tags and the food groups of the pairing", () => {
+    const record = toRecord(
+      { id: 1, body: "Full", sweetness: "Dry", aromas: ["Spicy", "Toasty"] },
+      ["Game", "Seasoned cheeses", null, null, null]
+    )
+    expect(record.body).toBe("Full")
+    expect(record.sweetness).toBe("Dry")
+    expect(record.aromas).toEqual(["Spicy", "Toasty"])
+    expect(record.food_groups).toEqual(["Red meat & game", "Cheese"])
+  })
+
+  it("leaves the taste tags out of an untagged wine", () => {
+    const record = toRecord({ id: 1, body: null, sweetness: null })
+    expect(record).not.toHaveProperty("body")
+    expect(record).not.toHaveProperty("sweetness")
+    expect(record.aromas).toEqual([])
+    expect(record.food_groups).toEqual([])
+  })
+
   it("carries the year as the vintage sort keys", () => {
     const record = toRecord({ id: 1, year: "2016" })
     expect(record.sort_newest).toBe(2016)

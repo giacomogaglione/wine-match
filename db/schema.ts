@@ -68,6 +68,16 @@ export const wines = pgTable(
     production_philosophy: text(),
     note: text(),
     pairing_id: integer(),
+
+    // Taste tags behind the "Find your wine" quiz and the explore filters:
+    // values of BODIES, SWEETNESSES and AROMAS in lib/wine-tags.ts, read from
+    // the tasting text by scripts/tag-wines.ts. Null or empty when unknown.
+    body: text(),
+    sweetness: text(),
+    aromas: text()
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
   },
   (t) => [
     index("wines_producer_slug_idx").on(t.producer_slug),

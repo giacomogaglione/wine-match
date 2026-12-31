@@ -22,6 +22,8 @@ type Facet = {
   open?: boolean
   /** Newest first, for vintages. Default: most wines first. */
   newestFirst?: boolean
+  /** Show every value at once: for the short, fixed lists of taste tags. */
+  all?: boolean
 }
 
 const FACETS: Facet[] = [
@@ -34,6 +36,11 @@ const FACETS: Facet[] = [
     search: "Search denominations",
   },
   { label: "Grape", attribute: "_tags", search: "Search grapes" },
+  // The taste tags of lib/wine-tags.ts.
+  { label: "Body", attribute: "body", all: true },
+  { label: "Sweetness", attribute: "sweetness", all: true },
+  { label: "Aromas", attribute: "aromas", all: true },
+  { label: "Goes with", attribute: "food_groups", all: true },
   { label: "Vintage", attribute: "year", newestFirst: true },
   { label: "Producer", attribute: "producer", search: "Search producers" },
 ]
@@ -156,8 +163,8 @@ export function Filters() {
     >
       <RefinementList
         attribute={facet.attribute}
-        limit={6}
-        showMore={!facet.open}
+        limit={facet.all ? 10 : 6}
+        showMore={!facet.open && !facet.all}
         showMoreLimit={facet.newestFirst ? 40 : 15}
         sortBy={
           facet.newestFirst
@@ -209,6 +216,10 @@ export function VirtualFilters() {
   useRefinementList({ attribute: "producer" })
   useRefinementList({ attribute: "classification" })
   useRefinementList({ attribute: "year" })
+  useRefinementList({ attribute: "body" })
+  useRefinementList({ attribute: "sweetness" })
+  useRefinementList({ attribute: "aromas" })
+  useRefinementList({ attribute: "food_groups" })
   useNumericMenu({ attribute: RATING, items: RATING_ITEMS })
 
   return null
