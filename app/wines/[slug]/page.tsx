@@ -20,6 +20,7 @@ import { BottleImage } from "@/components/wine/bottle-image"
 import { CompareToggle } from "@/components/wine/compare-toggle"
 import { CountryFlag } from "@/components/wine/country-flag"
 import { FactList } from "@/components/wine/fact-list"
+import { VintageDots } from "@/components/wine/vintage-rating"
 import { WineCard, WineGrid } from "@/components/wine/wine-card"
 import type { Wine } from "@/db/schema"
 import {
@@ -31,6 +32,7 @@ import {
 } from "@/lib/queries"
 import { absoluteUrl } from "@/lib/site"
 import { cn, truncate } from "@/lib/utils"
+import { DRINK_LABELS, findWineVintage } from "@/lib/vintage-charts"
 import {
   EnjoySection,
   MainSection,
@@ -39,6 +41,7 @@ import {
   wineRating,
   wineTypeColor,
 } from "@/lib/wine-facts"
+import { ArrowRightIcon } from "lucide-react"
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -88,6 +91,7 @@ export default async function WinePage({ params }: Props) {
   if (!wine) notFound()
 
   const rating = wineRating(wine)
+  const vintageYear = findWineVintage(wine)
   const [vintages, pairings, producerWines, similar] = await Promise.all([
     getOtherVintages(wine),
     getPairingFoods(wine.pairing_id),
@@ -286,6 +290,39 @@ export default async function WinePage({ params }: Props) {
             </h2>
             <Awards wine={wine} />
           </section>
+
+          {vintageYear && (
+            <section
+              aria-labelledby="vintage-year"
+              className="rounded-2xl border bg-card p-6"
+            >
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <h2
+                  id="vintage-year"
+                  className="font-display text-2xl font-medium"
+                >
+                  The {vintageYear.vintage.year} vintage
+                </h2>
+                <VintageDots
+                  rating={vintageYear.vintage.rating}
+                  labelClassName="font-medium text-foreground"
+                />
+              </div>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {vintageYear.chart.title}
+                {vintageYear.vintage.drink &&
+                  ` · ${DRINK_LABELS[vintageYear.vintage.drink]}`}
+              </p>
+              <p className="mt-3">{vintageYear.vintage.note}</p>
+              <Link
+                href={`/regions/${vintageYear.regionSlug}/vintages#${vintageYear.chart.id}`}
+                className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+              >
+                See every year in the vintage chart
+                <ArrowRightIcon className="size-4" aria-hidden="true" />
+              </Link>
+            </section>
+          )}
 
           {vintages.length > 0 && (
             <section aria-labelledby="vintages">

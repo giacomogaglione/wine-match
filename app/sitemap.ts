@@ -28,6 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absoluteUrl("/countries"), priority: 0.7 },
     { url: absoluteUrl("/regions"), priority: 0.7 },
     { url: absoluteUrl("/producers"), priority: 0.7 },
+    { url: absoluteUrl("/vintages"), priority: 0.7 },
     ...countries.map((c) => ({
       url: path("/countries", c.slug),
       priority: 0.6,

@@ -1,8 +1,10 @@
 import {
   countWines,
   DRINK_LABELS,
+  findWineVintage,
   getVintageCharts,
   hasVintageChart,
+  recentVintages,
   VINTAGE_CHARTS,
   vintageWinesHref,
   type VintageCount,
@@ -111,5 +113,86 @@ describe("vintageWinesHref", () => {
     expect(vintageWinesHref("Burgundy", { types: ["Red"] }, 2019)).toBe(
       "/explore?regions=Burgundy&years=2019&types=Red"
     )
+  })
+})
+
+describe("recentVintages", () => {
+  it("returns the newest years of a chart", () => {
+    const [chart] = getVintageCharts("piedmont")
+    expect(recentVintages(chart, 3).map((vintage) => vintage.year)).toEqual([
+      2023, 2022, 2021,
+    ])
+  })
+})
+
+describe("findWineVintage", () => {
+  const barolo = {
+    region_slug: "piedmont",
+    classification: "Barolo DOCG",
+    type: "Red",
+    year: "2016",
+  }
+
+  it("finds the chart row for a wine the chart is about", () => {
+    const found = findWineVintage(barolo)
+    expect(found?.regionSlug).toBe("piedmont")
+    expect(found?.chart.id).toBe("barolo-barbaresco")
+    expect(found?.vintage.year).toBe(2016)
+  })
+
+  it("picks the chart that matches the denomination", () => {
+    const found = findWineVintage({
+      region_slug: "tuscany",
+      classification: "Chianti Classico DOCG",
+      type: "Red",
+      year: "2019",
+    })
+    expect(found?.chart.id).toBe("chianti-classico")
+  })
+
+  it("picks the chart that matches the wine type", () => {
+    const white = {
+      region_slug: "burgundy",
+      classification: "Meursault AOC",
+      type: "White",
+      year: "2020",
+    }
+    expect(findWineVintage(white)?.chart.id).toBe("white")
+  })
+
+  it("finds nothing for a denomination no chart covers", () => {
+    expect(
+      findWineVintage({ ...barolo, classification: "Gavi DOCG", type: "White" })
+    ).toBeNull()
+    expect(
+      findWineVintage({
+        region_slug: "tuscany",
+        classification: "Toscana IGT",
+        type: "Red",
+        year: "2016",
+      })
+    ).toBeNull()
+  })
+
+  it("finds nothing for a denomination a chart leaves out", () => {
+    expect(
+      findWineVintage({
+        region_slug: "burgundy",
+        classification: "Morgon AOC",
+        type: "Red",
+        year: "2019",
+      })
+    ).toBeNull()
+  })
+
+  it("finds nothing without a usable year, or outside the chart's years", () => {
+    expect(findWineVintage({ ...barolo, year: null })).toBeNull()
+    expect(findWineVintage({ ...barolo, year: "NV" })).toBeNull()
+    expect(findWineVintage({ ...barolo, year: "2005" })).toBeNull()
+  })
+
+  it("finds nothing for a region without charts", () => {
+    expect(findWineVintage({ ...barolo, region_slug: "molise" })).toBeNull()
+    expect(findWineVintage({ ...barolo, region_slug: null })).toBeNull()
   })
 })

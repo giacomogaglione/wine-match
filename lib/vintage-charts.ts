@@ -46,6 +46,11 @@ export type VintageChart = {
   /** Which of the region's wines the chart is about; all of them when empty. */
   classifications?: string[]
   types?: string[]
+  /**
+   * Denominations inside the filter that the verdict does not apply to. A
+   * wine from one of them shows no vintage rating on its own page.
+   */
+  except?: string[]
   /** The body whose published ratings and harvest reports the chart follows. */
   source?: { name: string; url: string }
   /** Newest first. */
@@ -592,6 +597,21 @@ export const VINTAGE_CHARTS: Record<string, VintageChart[]> = {
       title: "Red Burgundy",
       description: "Pinot Noir from the Côte de Nuits and the Côte de Beaune.",
       types: ["Red"],
+      // Gamay from Beaujolais is listed under Burgundy but has its own years.
+      except: [
+        "Beaujolais AOC",
+        "Beaujolais-Villages AOC",
+        "Brouilly AOC",
+        "Chenas AOC",
+        "Chiroubles AOC",
+        "Coteaux Bourguignons AOC",
+        "Côte de Brouilly AOC",
+        "Fleurie AOC",
+        "Juliénas AOC",
+        "Morgon AOC",
+        "Moulin-à-Vent AOC",
+        "Régnié AOC",
+      ],
       vintages: [
         v(
           2023,
@@ -1517,4 +1537,46 @@ export function vintageWinesHref(
   }
   for (const type of chart.types ?? []) params.append("types", type)
   return `/explore?${params}`
+}
+
+/** The regions that have a chart, in the order they are written above. */
+export const VINTAGE_REGION_SLUGS = Object.keys(VINTAGE_CHARTS)
+
+/** The newest years of a chart, for a preview of it. */
+export function recentVintages(chart: VintageChart, limit = 6) {
+  return chart.vintages.slice(0, limit)
+}
+
+type WineOrigin = {
+  region_slug: string | null
+  classification: string | null
+  type: string | null
+  year: string | null
+}
+
+/**
+ * What the charts say about a wine's own year: the row of the first chart of
+ * its region that is about this kind of wine. Nothing for a wine without a
+ * year, from a year the chart does not go back to, or of a kind no chart
+ * covers (a Tuscan IGT is not a Brunello).
+ */
+export function findWineVintage(wine: WineOrigin) {
+  if (!wine.region_slug || !wine.year || !/^\d{4}$/.test(wine.year)) return null
+
+  const year = Number(wine.year)
+  for (const chart of getVintageCharts(wine.region_slug)) {
+    const { classifications, types, except } = chart
+    if (
+      classifications &&
+      !(wine.classification && classifications.includes(wine.classification))
+    ) {
+      continue
+    }
+    if (types && !(wine.type && types.includes(wine.type))) continue
+    if (wine.classification && except?.includes(wine.classification)) continue
+
+    const vintage = chart.vintages.find((item) => item.year === year)
+    if (vintage) return { regionSlug: wine.region_slug, chart, vintage }
+  }
+  return null
 }

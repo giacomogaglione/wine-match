@@ -107,5 +107,6 @@ export const NAV: NavItem[] = [
       },
     ],
   },
+  { label: "Vintages", href: "/vintages" },
   { label: "Producers", href: "/producers" },
 ]
