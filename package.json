@@ -24,6 +24,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@neon/auth": "^0.10.1",
     "@neondatabase/serverless": "^1.2.2",
     "@vercel/analytics": "^1.6.1",
     "algoliasearch": "^4.27.0",

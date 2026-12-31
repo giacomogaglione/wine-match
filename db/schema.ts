@@ -1,4 +1,18 @@
-import { index, integer, pgTable, text } from "drizzle-orm/pg-core"
+import { sql } from "drizzle-orm"
+import {
+  check,
+  date,
+  index,
+  integer,
+  numeric,
+  pgSchema,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  unique,
+  uuid,
+} from "drizzle-orm/pg-core"
 
 // Column names are snake_case on purpose: they match the Algolia records the
 // search UI already renders, so a wine from the database and a search hit have
@@ -115,7 +129,68 @@ export const countries = pgTable("countries", {
   count_wines: integer().notNull().default(0),
 })
 
+/**
+ * The users table of Neon's managed auth. Neon creates and upgrades it; it is
+ * declared here only so our tables can reference it, and drizzle-kit is told
+ * to leave the `neon_auth` schema alone (see drizzle.config.ts).
+ */
+export const authUsers = pgSchema("neon_auth").table("user", {
+  id: uuid().primaryKey(),
+})
+
+/** Wines a user marked with the heart. */
+export const favourites = pgTable(
+  "favourites",
+  {
+    user_id: uuid()
+      .notNull()
+      .references(() => authUsers.id, { onDelete: "cascade" }),
+    wine_id: integer()
+      .notNull()
+      .references(() => wines.id, { onDelete: "cascade" }),
+    created_at: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.user_id, t.wine_id] })]
+)
+
+/** Bottles a user owns. One row per wine; more bottles raise `quantity`. */
+export const cellarEntries = pgTable(
+  "cellar_entries",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    user_id: uuid()
+      .notNull()
+      .references(() => authUsers.id, { onDelete: "cascade" }),
+    wine_id: integer()
+      .notNull()
+      .references(() => wines.id, { onDelete: "cascade" }),
+    quantity: integer().notNull().default(1),
+    // One of BOTTLE_SIZES in lib/cellar.ts, e.g. "75cl".
+    bottle_size: text(),
+    // The year on the bottle, when it differs from or is missing on the wine.
+    vintage: integer(),
+    // Per bottle, in euro.
+    purchase_price: numeric({ precision: 10, scale: 2 }),
+    purchase_date: date(),
+    purchase_place: text(),
+    // Where the bottles are kept: a cellar name, rack or shelf.
+    location: text(),
+    tags: text()
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    note: text(),
+    created_at: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    updated_at: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    unique("cellar_entries_user_wine_key").on(t.user_id, t.wine_id),
+    check("cellar_entries_quantity_check", sql`${t.quantity} > 0`),
+  ]
+)
+
 export type Wine = typeof wines.$inferSelect
+export type CellarEntry = typeof cellarEntries.$inferSelect
 export type Producer = typeof producers.$inferSelect
 export type Pairing = typeof pairings.$inferSelect
 export type Region = typeof regions.$inferSelect

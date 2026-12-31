@@ -15,6 +15,20 @@
       "when": 1798574538189,
       "tag": "0001_certain_nebula",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798674745325,
+      "tag": "0002_faithful_nightcrawler",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798675417941,
+      "tag": "0003_nostalgic_rawhide_kid",
+      "breakpoints": true
     }
   ]
 }

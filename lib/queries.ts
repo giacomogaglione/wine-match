@@ -12,7 +12,7 @@ import { and, asc, count, desc, eq, inArray, ne, sql } from "drizzle-orm"
 import { AWARDS } from "./wine-facts"
 
 /** Columns a wine card needs; the same fields a search hit carries. */
-const wineCard = {
+export const wineCard = {
   id: wines.id,
   type: wines.type,
   year: wines.year,
