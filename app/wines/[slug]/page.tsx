@@ -2,6 +2,8 @@ import { cache } from "react"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
+import { CellarButton } from "@/components/account/cellar-button"
+import { FavouriteToggle } from "@/components/account/favourite-toggle"
 import { JsonLd } from "@/components/json-ld"
 import { SectionHeading } from "@/components/section-heading"
 import { Badge } from "@/components/ui/badge"
@@ -263,7 +265,16 @@ export default async function WinePage({ params }: Props) {
                 {wine.desc_short}
               </p>
             )}
-            <CompareToggle wine={wine} variant="full" className="mt-6" />
+            <div className="mt-6 flex flex-wrap gap-2">
+              <CellarButton
+                wine={{ id: wine.id, name: wine.name, year: wine.year }}
+              />
+              <FavouriteToggle
+                wine={{ id: wine.id, name: wine.name }}
+                variant="full"
+              />
+              <CompareToggle wine={wine} variant="full" />
+            </div>
           </header>
 
           <section

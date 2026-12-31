@@ -1,3 +1,4 @@
+import { UserMenu } from "@/components/auth/user-menu"
 import { CompareMenu } from "@/components/comparison/compare-menu"
 import { SearchCommand } from "@/components/search/search-command"
 
@@ -17,6 +18,7 @@ export function SiteHeader() {
           <SearchCommand />
           <CompareMenu />
           <ThemeToggle />
+          <UserMenu />
         </div>
       </div>
     </header>

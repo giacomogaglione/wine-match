@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { FavouriteToggle } from "@/components/account/favourite-toggle"
 import { cn } from "@/lib/utils"
 import { wineTypeColor } from "@/lib/wine-facts"
 import type { WineSummary } from "@/types/types"
@@ -33,7 +34,10 @@ export function WineCard({ wine, priority, className }: Props) {
           />
         </Link>
         <RatingBadge wine={wine} className="absolute top-3 left-3" />
-        <CompareToggle wine={wine} className="absolute top-3 right-3" />
+        <div className="absolute top-3 right-3 flex flex-col gap-2">
+          <CompareToggle wine={wine} />
+          <FavouriteToggle wine={wine} />
+        </div>
       </div>
 
       <div className="flex flex-col gap-1 px-1 pt-3">
