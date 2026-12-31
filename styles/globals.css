@@ -38,6 +38,8 @@
   --color-wine-white: var(--wine-white);
   --color-wine-rose: var(--wine-rose);
   --color-wine-dessert: var(--wine-dessert);
+  --color-wine-sparkling: var(--wine-sparkling);
+  --color-wine-fortified: var(--wine-fortified);
 
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
@@ -83,6 +85,8 @@
   --wine-white: oklch(0.86 0.11 98);
   --wine-rose: oklch(0.76 0.11 15);
   --wine-dessert: oklch(0.7 0.14 65);
+  --wine-sparkling: oklch(0.8 0.08 200);
+  --wine-fortified: oklch(0.5 0.11 55);
 }
 
 /* Dark: the cellar. */
@@ -112,6 +116,8 @@
   --wine-white: oklch(0.88 0.11 98);
   --wine-rose: oklch(0.78 0.11 15);
   --wine-dessert: oklch(0.75 0.14 65);
+  --wine-sparkling: oklch(0.82 0.08 200);
+  --wine-fortified: oklch(0.6 0.12 55);
 }
 
 @layer base {

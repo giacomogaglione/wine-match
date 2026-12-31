@@ -5,7 +5,7 @@ import { ExploreSearch } from "@/components/search/explore-search"
 export const metadata: Metadata = {
   title: "Explore wines",
   description:
-    "Search more than 13,000 wines and filter by type, critic rating, country, region, denomination, grape, vintage or producer.",
+    "Search more than 16,000 wines and filter by type, critic rating, country, region, denomination, grape, vintage or producer.",
 }
 
 export default function ExplorePage() {
