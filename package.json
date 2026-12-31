@@ -22,6 +22,7 @@
     "algolia:sync": "tsx scripts/algolia-sync.ts",
     "tags:todo": "tsx scripts/tag-wines.ts todo",
     "tags:load": "tsx scripts/tag-wines.ts load",
+    "profiles:load": "tsx scripts/load-profiles.ts",
     "test": "vitest run",
     "test:watch": "vitest"
   },

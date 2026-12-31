@@ -4,6 +4,7 @@ import {
   date,
   index,
   integer,
+  jsonb,
   numeric,
   pgSchema,
   pgTable,
@@ -13,6 +14,8 @@ import {
   unique,
   uuid,
 } from "drizzle-orm/pg-core"
+
+import type { WineProfile } from "../lib/wine-profile"
 
 // Column names are snake_case on purpose: they match the Algolia records the
 // search UI already renders, so a wine from the database and a search hit have
@@ -78,6 +81,9 @@ export const wines = pgTable(
       .array()
       .notNull()
       .default(sql`'{}'::text[]`),
+
+    // How marked each taste and aroma is, 0 to 5 (see lib/wine-profile.ts).
+    profile: jsonb().$type<WineProfile>(),
   },
   (t) => [
     index("wines_producer_slug_idx").on(t.producer_slug),
