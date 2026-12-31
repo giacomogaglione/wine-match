@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { FindWine } from "@/components/find-wine/find-wine"
 import { JsonLd } from "@/components/json-ld"
 import { SectionHeading } from "@/components/section-heading"
 import { Button } from "@/components/ui/button"
@@ -131,6 +132,10 @@ export default async function HomePage() {
       </section>
 
       <section className="container-page mt-16">
+        <FindWine />
+      </section>
+
+      <section className="container-page mt-20">
         <SectionHeading
           title="Top rated"
           description="The highest average critic scores, among wines rated by at least five critics."

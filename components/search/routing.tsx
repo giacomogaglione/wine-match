@@ -11,6 +11,11 @@ const LISTS = {
   producers: "producer",
   denominations: "classification",
   years: "year",
+  // The taste tags; lib/find-wine.ts links here with the same names.
+  body: "body",
+  sweetness: "sweetness",
+  aromas: "aromas",
+  food: "food_groups",
 } as const
 
 type ListParam = keyof typeof LISTS
