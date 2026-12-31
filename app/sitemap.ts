@@ -6,6 +6,7 @@ import {
   getRegions,
 } from "@/lib/queries"
 import { absoluteUrl } from "@/lib/site"
+import { hasVintageChart } from "@/lib/vintage-charts"
 
 // Rebuilt at most once a day.
 export const revalidate = 86400
@@ -32,6 +33,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     })),
     ...regions.map((r) => ({ url: path("/regions", r.slug), priority: 0.6 })),
+    ...regions
+      .filter((r) => hasVintageChart(r.slug))
+      .map((r) => ({
+        url: `${path("/regions", r.slug)}/vintages`,
+        priority: 0.6,
+      })),
     ...producers.map((p) => ({
       url: path("/producers", p.slug),
       priority: 0.5,

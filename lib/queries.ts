@@ -269,3 +269,20 @@ export async function getCountryBySlug(slug: string) {
     .where(eq(countries.slug, slug))
   return country ?? null
 }
+
+/**
+ * A region's wines counted by vintage, denomination and type: what the
+ * vintage chart needs to say how many wines each of its rows covers.
+ */
+export function getRegionVintageCounts(regionSlug: string) {
+  return db
+    .select({
+      year: wines.year,
+      classification: wines.classification,
+      type: wines.type,
+      count: count(),
+    })
+    .from(wines)
+    .where(eq(wines.region_slug, regionSlug))
+    .groupBy(wines.year, wines.classification, wines.type)
+}
