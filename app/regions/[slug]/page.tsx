@@ -4,6 +4,8 @@ import { notFound } from "next/navigation"
 import { PageHeader } from "@/components/page-header"
 import PageInstantSearch from "@/components/search/instantsearch/page-instant-search"
 import { getRegionBySlug, getRegions } from "@/lib/queries"
+import { hasVintageChart } from "@/lib/vintage-charts"
+import { ArrowRightIcon } from "lucide-react"
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -58,7 +60,17 @@ export default async function RegionPage({ params }: Props) {
             .
           </>
         }
-      />
+      >
+        {hasVintageChart(region.slug) && (
+          <Link
+            href={`/regions/${region.slug}/vintages`}
+            className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+          >
+            Consult the vintage chart for this region
+            <ArrowRightIcon className="size-4" aria-hidden="true" />
+          </Link>
+        )}
+      </PageHeader>
       <PageInstantSearch
         filters={`region:"${region.name}"`}
         pillsAttribute="type"
